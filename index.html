@@ -108,6 +108,26 @@
 
 <div id="debug-out"></div>
 
+<!-- Предупреждение при открытии index.html напрямую с диска (file://):
+     ES-модули браузер блокирует, кнопки будут мертвы. -->
+<script>
+(function () {
+  if (location.protocol !== "file:") return;
+  var p = location.pathname;
+  if (!(/index\.html$/.test(p) || p.endsWith("/"))) return;   // lombroso.html не трогаем
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:auto 16px 16px 16px;z-index:999;" +
+    "background:#7a1f1f;color:#efe4cf;padding:14px 18px;border-radius:4px;" +
+    "font:15px/1.5 Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.5)";
+  box.innerHTML =
+    "<b>Вы открыли index.html двойным кликом.</b><br>" +
+    "Так кнопки не работают: браузер блокирует модули с диска (file://).<br>" +
+    "Откройте вместо него <b>lombroso.html</b> — он лежит рядом и самодостаточен,<br>" +
+    "или запустите сервер: <code>python3 scripts/devserver.py 8080</code> → localhost:8080";
+  document.body.appendChild(box);
+})();
+</script>
+
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

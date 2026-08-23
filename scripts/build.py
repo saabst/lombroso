@@ -12,8 +12,7 @@ import re
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DIST = ROOT / "dist"
-OUT = DIST / "lombroso.html"
+OUT = ROOT / "lombroso.html"          # автономная сборка в корне проекта
 
 # порядок склейки = порядок зависимостей
 MODULES = [
@@ -89,7 +88,7 @@ def main():
         '? (GALLERY_B64[pick.img] || new URL("assets/gallery/" + pick.img, document.baseURI).href)',
     )
 
-    DIST.mkdir(exist_ok=True)
+    OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
     size = OUT.stat().st_size
     print(f"OK: {OUT.relative_to(ROOT)} ({size / 1024:.0f} КБ)")
