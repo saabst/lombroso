@@ -92,13 +92,17 @@
 
   /* ---------- Анализ ---------- */
   #stage-analyze { text-align: center; padding: 40px 0 30px; }
+  #ana-photo-wrap { position: relative; display: inline-block; margin-bottom: 18px;
+    box-shadow: 0 12px 34px rgba(43,33,24,.45); border: 4px solid var(--paper-dark); }
+  #ana-photo { display: block; max-height: 240px; max-width: min(80vw, 420px);
+    filter: grayscale(.65) sepia(.25) contrast(1.05); }
+  #ana-scan { position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 14px var(--accent); animation: scanY 1.6s ease-in-out infinite; }
+  @keyframes scanY { 0%,100% { top: 5% } 50% { top: 93% } }
   .quill { font-size: 52px; animation: dip 1.6s ease-in-out infinite; display: inline-block; }
   @keyframes dip { 0%,100% { transform: rotate(-8deg) translateY(0);} 50% { transform: rotate(6deg) translateY(6px);} }
-  #ana-status { font-family: "IM Fell English", serif; font-size: 17px; margin-top: 18px; color: var(--ink); }
-  .scanline { width: min(420px, 80vw); height: 3px; margin: 22px auto 0;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    animation: scan 1.8s ease-in-out infinite; }
-  @keyframes scan { 0%,100% { transform: scaleX(.2); opacity:.4 } 50% { transform: scaleX(1); opacity: 1 } }
+  #ana-status { font-family: "IM Fell English", serif; font-size: 17px; margin-top: 14px; color: var(--ink); }
 
   /* ---------- Результаты ---------- */
   .verdict-head { text-align: center; margin-bottom: 24px; }
@@ -143,6 +147,14 @@
   footer { margin-top: 26px; max-width: 860px; text-align: center;
     color: #9b8a6c; font-family: "IM Fell English", serif; font-size: 13px; line-height: 1.6; }
   footer b { color: #c9b995; }
+  footer a { color: #c9b995; }
+  footer > div { margin-bottom: 10px; font-size: 14px; }
+  #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: #2b2118; color: #efe4cf; padding: 10px 24px; border-radius: 4px;
+    font-family: "IM Fell English", serif; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 99;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #toast.show { opacity: 1; }
 
   #debug-out { display: none; }
 </style>
@@ -150,7 +162,7 @@
 <body>
 
 <header>
-  <div class="over">Turin · 1876 · Отделъ атавизмовъ</div>
+  <div class="over">Туринъ · 1876 · L'uomo delinquente</div>
   <h1>КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ</h1>
   <div class="sub">судебный портретный аппаратъ системы проф. Чезаре Ломброзо</div>
   <div class="rule"></div>
@@ -169,6 +181,7 @@
       <div class="btnrow">
         <button class="btn" id="btn-upload">📁 Загрузитьъ фото</button>
         <button class="btn ghost" id="btn-camera">📷 Сфотографировать</button>
+        <button class="btn ghost" id="btn-gallery">🎲 Дело дня</button>
       </div>
       <div id="upload-err" style="display:none; margin-top:16px; text-align:center;
            font-family:'IM Fell English',serif; color:var(--accent);"></div>
@@ -178,9 +191,12 @@
   <!-- ============ ЭТАП 2: АНАЛИЗ ============ -->
   <section class="stage" id="stage-analyze">
     <div class="plate">
+      <div id="ana-photo-wrap">
+        <img id="ana-photo" alt="">
+        <div id="ana-scan"></div>
+      </div>
       <div class="quill">🖋️</div>
       <div id="ana-status">Подготавливаю циркуль и линейку…</div>
-      <div class="scanline"></div>
     </div>
   </section>
 
@@ -196,9 +212,10 @@
       <div class="cols">
         <div id="planche-wrap">
           <canvas id="planche"></canvas>
-          <div id="planche-cap">планшетъ съ отметками — правый кликъ или кнопка ниже</div>
+          <div id="planche-cap">на планшетѣ: неизвѣстный субъектъ</div>
           <div class="btnrow" style="margin-top:12px">
             <button class="btn red" id="btn-download">⬇ Скачатьъ планшетъ</button>
+            <button class="btn" id="btn-share">📤 Поделиться</button>
             <button class="btn ghost" id="btn-restart">↺ Другой портретъ</button>
           </div>
         </div>
@@ -220,12 +237,16 @@
 </main>
 
 <footer>
-  <b>Историческая справка.</b> Чезаре Ломброзо (1835–1909) полагал, что преступника
-  можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку.
+  <div>Аппаратъ собралъ <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> ·
+  идеи, жалобы и доносы на атавизмовъ — туда же</div>
+  <b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессоръ Туринскаго университета,
+  полагал, что преступника можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку.
   Его теория была опровергнута наукой и послужила основой для дискриминационных практик.
   Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр.
   Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.
 </footer>
+
+<div id="toast"></div>
 
 <!-- Камера -->
 <div id="cam-modal">
@@ -272,6 +293,9 @@ function showStage(id) {
    МОДЕЛЬ
 ================================================================ */
 let landmarker = null;
+let subjectName = null;      // чей портретъ (для «Дела дня»)
+let currentReport = null;
+
 async function initModel(cpu) {
   if (landmarker) return;
   const fileset = await FilesetResolver.forVisionTasks(
@@ -337,13 +361,14 @@ function shoot() {
   ctx.translate(c.width, 0); ctx.scale(-1, 1);   // зеркалим обратно
   ctx.drawImage(v, 0, 0);
   closeCamera();
+  subjectName = null;
   analyzeBitmap(c);
 }
 
 function handleFile(file) {
   $("upload-err").style.display = "none";
   const img = new Image();
-  img.onload = () => { URL.revokeObjectURL(img.src); analyzeBitmap(img); };
+  img.onload = () => { URL.revokeObjectURL(img.src); subjectName = null; analyzeBitmap(img); };
   img.onerror = () => showUploadError("Файл не похож на изображение.");
   img.src = URL.createObjectURL(file);
 }
@@ -367,6 +392,9 @@ let anaTimer = null;
 
 async function analyzeBitmap(src) {
   showStage("stage-analyze");
+  // превью на столе у профессора
+  $("ana-photo").src = (src instanceof HTMLCanvasElement)
+    ? src.toDataURL("image/jpeg", .9) : src.src;
   let step = 0;
   $("ana-status").textContent = ANA_STEPS[0];
   anaTimer = setInterval(() => {
@@ -573,11 +601,16 @@ function measure(p, W, H) {
 ================================================================ */
 function renderResults(report, bitmap) {
   showStage("stage-results");
+  currentReport = report;
 
   $("v-type").textContent = report.type.name;
   $("v-quote").textContent = report.type.quote;
   $("gauge-num").textContent = Math.round(report.index) + "%";
   $("gauge-num").style.color = report.index > 60 ? "var(--accent)" : "var(--ink)";
+
+  $("planche-cap").textContent =
+    "на планшетѣ: " + (subjectName || "неизвѣстный субъектъ") +
+    " · осмотръ завершенъ";
 
   const box = $("metrics");
   box.innerHTML = "";
@@ -789,10 +822,81 @@ $("btn-download").addEventListener("click", () => {
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   });
 });
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+$("btn-share").addEventListener("click", async () => {
+  if (!currentReport) return;
+  toast("Готовлю планшетъ…");
+  const blob = await new Promise(r => $("planche").toBlob(r, "image/png"));
+  const top3 = [...currentReport.metrics].sort((a, b) => b.score - a.score).slice(0, 3)
+    .map(x => `${x.roman}. ${x.name}: ${Math.round(x.score)}%`).join("\n");
+  const text = `Протоколъ проф. Ломброзо\n` +
+    `Вердиктъ: ${currentReport.type.name}\n` +
+    `Атавистическій индексъ: ${Math.round(currentReport.index)}%\n\n${top3}\n\n— аппаратъ @ksodikend`;
+  try {
+    const file = new File([blob], "lombroso_planche.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Кабинетъ Ломброзо", text });
+      return;
+    }
+    throw new Error("no-share");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;   // пользователь закрыл шторку
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Текстъ вердикта скопированъ — несите въ телеграмъ");
+    } catch {
+      toast("Поделиться не удалось, но планшетъ можно скачать");
+    }
+  }
+});
+
 $("btn-restart").addEventListener("click", () => {
   fileInput.value = "";
   showStage("stage-upload");
 });
+
+/* ================================================================
+   ДѢЛО ДНЯ — знаменитости изъ общаго достоянія (Wikimedia Commons)
+================================================================ */
+const GALLERY = [
+  { name: "Левъ Николаевичъ Толстой",        file: "L.N.Tolstoy_Prokudin-Gorsky.jpg" },
+  { name: "Федоръ Михайловичъ Достоевскій",  file: "Dostoevsky 1872.jpg" },
+  { name: "Антонъ Павловичъ Чеховъ",         file: "Anton Chekhov 1889.jpg" },
+  { name: "Фридрихъ Ницше",                  file: "Nietzsche187a.jpg" },
+  { name: "Альбертъ Эйнштейнъ",              file: "Albert_Einstein_Head.jpg" },
+  { name: "проф. Чезаре Ломброзо (самъ)",    file: "Cesare Lombroso. Photogravure. Wellcome V0026740 (cropped).jpg" },
+];
+
+$("btn-gallery").addEventListener("click", () => {
+  const pool = [...GALLERY];
+  loadGalleryFace(pool[Math.floor(Math.random() * pool.length)], pool);
+});
+
+function loadGalleryFace(pick, pool) {
+  const url = "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+    encodeURIComponent(pick.file) + "?width=800";
+  const img = new Image();
+  img.crossOrigin = "anonymous";   // чтобы canvas не испачкался
+  img.onload = () => {
+    subjectName = pick.name;
+    $("upload-err").style.display = "none";
+    analyzeBitmap(img);
+  };
+  img.onerror = () => {
+    const rest = pool.filter(x => x.file !== pick.file);
+    if (!rest.length) return showUploadError("Архивъ недоступенъ, попробуйте позже.");
+    loadGalleryFace(rest[Math.floor(Math.random() * rest.length)], rest);
+  };
+  img.src = url;
+}
 
 /* ================================================================
    АВТОТЕСТ (?autotest=file.jpg)
