@@ -25,7 +25,7 @@
     display: flex; flex-direction: column; align-items: center;
     padding: 24px 16px 40px;
   }
-  header { text-align: center; margin-bottom: 22px; color: var(--paper); }
+  header { text-align: center; margin-bottom: 22px; color: var(--paper); position: relative; width: 100%; max-width: 1060px; }
   header .over { font-family: "IM Fell English", serif; letter-spacing: 4px;
                  font-size: 13px; color: var(--gold); text-transform: uppercase; }
   header h1 { font-size: clamp(22px, 4vw, 34px); font-weight: 900; margin: 6px 0 2px;
@@ -39,6 +39,16 @@
   header .rule::after { content: "❦"; position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -52%); color: var(--gold); background: #221b12;
     padding: 0 10px; font-size: 14px; }
+
+  /* Переключатель языка */
+  .lang-switch { display: inline-flex; gap: 0; margin-top: 12px;
+    border: 1px solid var(--gold); border-radius: 20px; overflow: hidden; }
+  .lang-switch button {
+    background: transparent; color: #c9b995; border: none; cursor: pointer;
+    font-family: "IM Fell English", serif; font-size: 13px; padding: 6px 16px;
+    transition: background .15s, color .15s;
+  }
+  .lang-switch button.active { background: var(--gold); color: #17130e; font-weight: 700; }
 
   main { width: 100%; max-width: 1060px; }
   .plate {
@@ -162,10 +172,14 @@
 <body>
 
 <header>
-  <div class="over">Туринъ · 1876 · L'uomo delinquente</div>
-  <h1>КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ</h1>
-  <div class="sub">судебный портретный аппаратъ системы проф. Чезаре Ломброзо</div>
+  <div class="over" data-i18n="over">Туринъ · 1876 · L'uomo delinquente</div>
+  <h1 data-i18n="h1">КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ</h1>
+  <div class="sub" data-i18n="sub">судебный портретный аппаратъ системы проф. Чезаре Ломброзо</div>
   <div class="rule"></div>
+  <div class="lang-switch" id="lang-switch">
+    <button data-lang="old" class="active">Ѣ дореформенный</button>
+    <button data-lang="ru">современный</button>
+  </div>
 </header>
 
 <main>
@@ -174,14 +188,14 @@
     <div class="plate">
       <div id="drop">
         <div class="icon">🖼</div>
-        <h2>Представьте портретъ на осмотръ</h2>
-        <p>перетащите файлъ сюда · вставьте изъ буфера (Ctrl+V) · или выберите ниже</p>
+        <h2 data-i18n="up_h2">Представьте портретъ на осмотръ</h2>
+        <p data-i18n="up_p">перетащите файлъ сюда · вставьте изъ буфера (Ctrl+V) · или выберите ниже</p>
       </div>
       <input type="file" id="file-input" accept="image/*" hidden>
       <div class="btnrow">
-        <button class="btn" id="btn-upload">📁 Загрузитьъ фото</button>
-        <button class="btn ghost" id="btn-camera">📷 Сфотографировать</button>
-        <button class="btn ghost" id="btn-gallery">🎲 Дело дня</button>
+        <button class="btn" id="btn-upload" data-i18n="btn_upload">📁 Загрузитьъ фото</button>
+        <button class="btn ghost" id="btn-camera" data-i18n="btn_camera">📷 Сфотографировать</button>
+        <button class="btn ghost" id="btn-gallery" data-i18n="btn_gallery">🎲 Дело дня</button>
       </div>
       <div id="upload-err" style="display:none; margin-top:16px; text-align:center;
            font-family:'IM Fell English',serif; color:var(--accent);"></div>
@@ -196,7 +210,7 @@
         <div id="ana-scan"></div>
       </div>
       <div class="quill">🖋️</div>
-      <div id="ana-status">Подготавливаю циркуль и линейку…</div>
+      <div id="ana-status">…</div>
     </div>
   </section>
 
@@ -204,7 +218,7 @@
   <section class="stage" id="stage-results">
     <div class="plate">
       <div class="verdict-head">
-        <div class="over">Протоколъ осмотра</div>
+        <div class="over" data-i18n="protocol">Протоколъ осмотра</div>
         <h2 id="v-type">—</h2>
         <div class="quote" id="v-quote"></div>
       </div>
@@ -212,22 +226,22 @@
       <div class="cols">
         <div id="planche-wrap">
           <canvas id="planche"></canvas>
-          <div id="planche-cap">на планшетѣ: неизвѣстный субъектъ</div>
+          <div id="planche-cap"></div>
           <div class="btnrow" style="margin-top:12px">
-            <button class="btn red" id="btn-download">⬇ Скачатьъ планшетъ</button>
-            <button class="btn" id="btn-share">📤 Поделиться</button>
-            <button class="btn ghost" id="btn-restart">↺ Другой портретъ</button>
+            <button class="btn red" id="btn-download" data-i18n="btn_download">⬇ Скачатьъ планшетъ</button>
+            <button class="btn" id="btn-share" data-i18n="btn_share">📤 Поделиться</button>
+            <button class="btn ghost" id="btn-restart" data-i18n="btn_restart">↺ Другой портретъ</button>
           </div>
         </div>
 
         <div>
           <div class="gauge-wrap">
             <div class="gauge-num" id="gauge-num">0%</div>
-            <div class="gauge-lab">атавистическій индексъ</div>
+            <div class="gauge-lab" data-i18n="gauge">атавистическій индексъ</div>
           </div>
           <div id="metrics"></div>
           <div class="verdict-box">
-            <h3>Заключеніе комиссіи</h3>
+            <h3 data-i18n="conclusion">Заключеніе комиссіи</h3>
             <p id="v-summary"></p>
           </div>
         </div>
@@ -237,13 +251,8 @@
 </main>
 
 <footer>
-  <div>Аппаратъ собралъ <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> ·
-  идеи, жалобы и доносы на атавизмовъ — туда же</div>
-  <b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессоръ Туринскаго университета,
-  полагал, что преступника можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку.
-  Его теория была опровергнута наукой и послужила основой для дискриминационных практик.
-  Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр.
-  Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.
+  <div data-i18n-html="f_author"></div>
+  <div data-i18n-html="f_history"></div>
 </footer>
 
 <div id="toast"></div>
@@ -253,8 +262,8 @@
   <video id="cam-video" autoplay playsinline muted></video>
   <div id="cam-err"></div>
   <div class="btnrow">
-    <button class="btn red" id="btn-shoot">📷 Снять</button>
-    <button class="btn ghost" id="btn-cam-close">Отмена</button>
+    <button class="btn red" id="btn-shoot" data-i18n="btn_shoot">📷 Снять</button>
+    <button class="btn ghost" id="btn-cam-close" data-i18n="btn_cancel">Отмена</button>
   </div>
 </div>
 
@@ -263,6 +272,229 @@
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+/* ================================================================
+   ЯЗЫКИ: 'old' — дореформенная орфографія, 'ru' — современный
+================================================================ */
+const I18N = {
+  old: {
+    over: "Туринъ · 1876 · L'uomo delinquente",
+    h1: "КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ",
+    sub: "судебный портретный аппаратъ системы проф. Чезаре Ломброзо",
+    up_h2: "Представьте портретъ на осмотръ",
+    up_p: "перетащите файлъ сюда · вставьте изъ буфера (Ctrl+V) · или выберите ниже",
+    btn_upload: "📁 Загрузитьъ фото",
+    btn_camera: "📷 Сфотографировать",
+    btn_gallery: "🎲 Дело дня",
+    protocol: "Протоколъ осмотра",
+    gauge: "атавистическій индексъ",
+    conclusion: "Заключеніе комиссіи",
+    btn_download: "⬇ Скачатьъ планшетъ",
+    btn_share: "📤 Поделиться",
+    btn_restart: "↺ Другой портретъ",
+    btn_shoot: "📷 Снять",
+    btn_cancel: "Отмена",
+    err_file: "⚠ Файлъ не похожъ на изображеніе.",
+    err_no_face: "ЛИЦО НЕ НАЙДЕНО. Профессоръ отказывается работать без лица.",
+    err_broken: "⚠ Аппаратъ сломался: ",
+    err_camera: "Камера недоступна: ",
+    err_gallery: "Архивъ недоступенъ, попробуйте позже.",
+    step_1: "Подготавливаю циркуль и линейку…",
+    step_2: "Расставляю 478 мѣрныхъ точекъ…",
+    step_3: "Циркуль, линейка, лобъ…",
+    step_4: "Сверяю съ альбомомъ типовъ…",
+    step_5: "Составляю протоколъ…",
+    cap_subject: "неизвѣстный субъектъ",
+    cap_done: "осмотръ завершенъ",
+    toast_prepare: "Готовлю планшетъ…",
+    toast_copied: "Текстъ вердикта скопированъ — несите въ телеграмъ",
+    toast_fail: "Поделиться не удалось, но планшетъ можно скачать",
+    share_title: "Протоколъ проф. Ломброзо",
+    share_verdict: "Вердиктъ:",
+    share_index: "Атавистическій индексъ:",
+    share_from: "— аппаратъ @ksodikend",
+    summary_tail: "Сводный атавистическій индексъ — {n} изъ 100. Измѣреній проведено: 9. Точекъ на лицѣ: 478.",
+    plate_org: "КАБИНИЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ",
+    plate_sub: "atavismo · антропометрія по 478 точкамъ",
+    plate_no: "ПЛАНШЕТЪ № ",
+    stamp_ok: "ОСМОТРѢНО",
+    stamp_idx: "ИНДЕКСЪ",
+    f_author: 'Аппаратъ собралъ <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> · идеи, жалобы и доносы на атавизмовъ — туда же',
+    f_history: '<b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессоръ Туринскаго университета, полагал, что преступника можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку. Его теория была опровергнута наукой и послужила основой для дискриминационных практик. Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр. Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.',
+  },
+  ru: {
+    over: "Турин · 1876 · «Преступный человек»",
+    h1: "КАБИНЕТ КРИМИНАЛЬНОЙ АНТРОПОЛОГИИ",
+    sub: "судебно-портретный аппарат системы проф. Чезаре Ломброзо",
+    up_h2: "Представьте портрет на осмотр",
+    up_p: "перетащите файл сюда · вставьте из буфера (Ctrl+V) · или выберите ниже",
+    btn_upload: "📁 Загрузить фото",
+    btn_camera: "📷 Сфотографировать",
+    btn_gallery: "🎲 Дело дня",
+    protocol: "Протокол осмотра",
+    gauge: "атавистический индекс",
+    conclusion: "Заключение комиссии",
+    btn_download: "⬇ Скачать планшет",
+    btn_share: "📤 Поделиться",
+    btn_restart: "↺ Другой портрет",
+    btn_shoot: "📷 Снять",
+    btn_cancel: "Отмена",
+    err_file: "⚠ Файл не похож на изображение.",
+    err_no_face: "ЛИЦО НЕ НАЙДЕНО. Профессор отказывается работать без лица.",
+    err_broken: "⚠ Аппарат сломался: ",
+    err_camera: "Камера недоступна: ",
+    err_gallery: "Архив недоступен, попробуйте позже.",
+    step_1: "Подготавливаю циркуль и линейку…",
+    step_2: "Расставляю 478 измерительных точек…",
+    step_3: "Циркуль, линейка, лоб…",
+    step_4: "Сверяю с альбомом типов…",
+    step_5: "Составляю протокол…",
+    cap_subject: "неизвестный субъект",
+    cap_done: "осмотр завершён",
+    toast_prepare: "Готовлю планшет…",
+    toast_copied: "Текст вердикта скопирован — несите в телеграм",
+    toast_fail: "Поделиться не удалось, но планшет можно скачать",
+    share_title: "Протокол проф. Ломброзо",
+    share_verdict: "Вердикт:",
+    share_index: "Атавистический индекс:",
+    share_from: "— аппарат @ksodikend",
+    summary_tail: "Сводный атавистический индекс — {n} из 100. Измерений проведено: 9. Точек на лице: 478.",
+    plate_org: "КАБИНЕТ КРИМИНАЛЬНОЙ АНТРОПОЛОГИИ",
+    plate_sub: "atavismo · антропометрия по 478 точкам",
+    plate_no: "ПЛАНШЕТ № ",
+    stamp_ok: "ОСМОТРЕНО",
+    stamp_idx: "ИНДЕКС",
+    f_author: 'Аппарат собрал <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> · идеи, жалобы и доносы на атавизмы — туда же',
+    f_history: '<b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессор Туринского университета, полагал, что преступника можно узнать по форме черепа и лица — «атавизм», бросок назад к первобытному человеку. Его теория была опровергнута наукой и послужила основой для дискриминационных практик. Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр. Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.',
+  },
+};
+
+// Названия метрик [old, ru]
+const NAMES = {
+  fi:    ["Лицевой указатель", "Лицевой указатель"],
+  jaw:   ["Массивность челюсти", "Массивность челюсти"],
+  cheek: ["Скулы", "Скулы"],
+  eye:   ["Посадка глаз", "Посадка глаз"],
+  tilt:  ["Наклонъ глазныхъ щелей", "Наклон глазных щелей"],
+  nose:  ["Носовой указатель", "Носовой указатель"],
+  lips:  ["Губы", "Губы"],
+  fore:  ["Лобъ", "Лоб"],
+  asym:  ["Асимметрія лица", "Асимметрия лица"],
+};
+
+// Пояснения к диапазонам: [факт, шутка], по языкам
+const BANDS = {
+  fi_high:  { old: ["лептопрозопъ — лицо узкое, вытянутое", "«воровская» вытянутость: Ломброзо радъ бы ошибиться"],
+              ru:  ["лептопросопное лицо — узкое, вытянутое", "«воровская» вытянутость: Ломброзо был бы рад ошибиться"] },
+  fi_mid:   { old: ["мезопрозопъ — пропорціи классическія", "греческий канонъ; скучно, но надёжно"],
+              ru:  ["мезопросопное лицо — классические пропорции", "греческий канон; скучно, но надёжно"] },
+  fi_low:   { old: ["эврипрозопъ — лицо широкое, тяжёлое", "тупая массивность предковъ смотритъ на насъ"],
+              ru:  ["эврипросопное лицо — широкое, тяжёлое", "тупая массивность предков смотрит на нас"] },
+  jaw_high: { old: ["челюсть массивная, тяжёлая", "знаменитый «скатъ к насилію»: жевательныя мышцы решаютъ всё"],
+              ru:  ["челюсть массивная, тяжёлая", "знаменитый «скат к насилию»: жевательные мышцы решают всё"] },
+  jaw_mid:  { old: ["челюсть въ нормѣ", "хлебъ жевать можетъ, преступленія не навлекаетъ"],
+              ru:  ["челюсть в норме", "хлеб жевать может, преступления не навлекает"] },
+  jaw_low:  { old: ["челюсть изящная, слабая", "жертва, а не хищникъ — по крайней мѣрѣ по этой части"],
+              ru:  ["челюсть изящная, слабая", "жертва, а не хищник — по крайней мере по этой части"] },
+  cheek_hi: { old: ["скулы высокія, широкія", "монголоидный отзвукъ, писалъ бы профессоръ — и ошибался бы"],
+              ru:  ["скулы высокие, широкие", "«монголоидный отзвук», написал бы профессор — и ошибся бы"] },
+  cheek_mi: { old: ["скулы умеренныя", "европейская посредственность черепа"],
+              ru:  ["скулы умеренные", "европейская посредственность черепа"] },
+  eye_wide: { old: ["глаза широко посажены", "взоръ блуждающій, воровской — такъ онъ говорилъ, представь себе"],
+              ru:  ["глаза широко посажены", "взор блуждающий, воровской — так он говорил, представь себе"] },
+  eye_clse: { old: ["глаза близко посажены", "взглядъ сосредоточенный, упрямый"],
+              ru:  ["глаза близко посажены", "взгляд сосредоточенный, упрямый"] },
+  eye_norm: { old: ["посадка глазъ каноническая", "Поликлетъ одобрилъ бы"],
+              ru:  ["посадка глаз каноническая", "Поликлет одобрил бы"] },
+  tilt_dn:  { old: ["внешніе углы опущены", "взглядъ тяжёлый, угрюмый — «убійственный наклонъ» по Ломброзо"],
+              ru:  ["внешние углы опущены", "взгляд тяжёлый, угрюмый — «убийственный наклон» по Ломброзо"] },
+  tilt_up:  { old: ["щели подняты, плутовское выраженіе", "Мона Лиза нервничаетъ"],
+              ru:  ["щели подняты, плутовское выражение", "Мона Лиза нервничает"] },
+  tilt_nm:  { old: ["наклонъ щелей спокойный", "взглядъ честного налогоплательщика"],
+              ru:  ["наклон щелей спокойный", "взгляд честного налогоплательщика"] },
+  nose_wd:  { old: ["носъ широкий, ноздри раскрыты", "атавистическій носъ: чутьё преступника — увы, метафора"],
+              ru:  ["нос широкий, ноздри раскрыты", "атавистический нос: чутьё преступника — увы, метафора"] },
+  nose_th:  { old: ["носъ узкій, длинный", "аристократическая горбинка не заставила себя ждать"],
+              ru:  ["нос узкий, длинный", "аристократическая горбинка не заставила себя ждать"] },
+  nose_nm:  { old: ["носъ мѣрный", "обоняніе въ порядкѣ, совесть тоже"],
+              ru:  ["нос мерный", "обоняние в порядке, совесть тоже"] },
+  lips_th:  { old: ["губы тонкіе, сжатыя", "«у вора губы тонкі, взглядъ быстръ» — дословно изъ монографіи"],
+              ru:  ["губы тонкие, сжатые", "«у вора губы тонки, взгляд быстёр» — дословно из монографии"] },
+  lips_fl:  { old: ["губы полныя, чувственныя", "склонность к удовольствіямъ, а не к кражамъ"],
+              ru:  ["губы полные, чувственные", "склонность к удовольствиям, а не к кражам"] },
+  lips_nm:  { old: ["губы мѣрныя", "целоваться умеетъ, воровать не обязано"],
+              ru:  ["губы мерные", "целоваться умеет, воровать не обязано"] },
+  fore_lo:  { old: ["лобъ низкій, покатый", "«органъ размышленія недоразвитъ» — наука въ ужасѣ отъ такихъ фразъ"],
+              ru:  ["лоб низкий, покатый", "«орган размышления недоразвит» — наука в ужасе от таких фраз"] },
+  fore_hi:  { old: ["лобъ высокій, развитый", "философъ или сенаторъ; преступленія — только налоговые"],
+              ru:  ["лоб высокий, развитый", "философ или сенатор; преступления — только налоговые"] },
+  fore_md:  { old: ["лобъ средній", "мысли помещаются, но не блещутъ"],
+              ru:  ["лоб средний", "мысли помещаются, но не блещут"] },
+  asym_hi:  { old: ["лицо заметно несимметрично", "любимая улика Ломброзо: кривизна души написана на скулахъ"],
+              ru:  ["лицо заметно несимметрично", "любимая улика Ломброзо: кривизна души написана на скулах"] },
+  asym_lo:  { old: ["лицо симметрично", "правильность подозрительная — ангелы тоже таковы"],
+              ru:  ["лицо симметрично", "правильность подозрительная — ангелы тоже таковы"] },
+  asym_md:  { old: ["лёгкая асимметрія", "живое лицо, а не маска"],
+              ru:  ["лёгкая асимметрия", "живое лицо, а не маска"] },
+};
+
+const TYPES = {
+  murder: { name: { old: "НАСИЛЬСТВЕННЫЙ ТИПЪ", ru: "НАСИЛЬСТВЕННЫЙ ТИП" },
+    desc: { old: "Тяжёлая челюсть, скулы, асимметрия — по Ломброзо это «возвратъ къ первобытному хищнику». Современная наука называет это просто формой лица.",
+            ru:  "Тяжёлая челюсть, скулы, асимметрия — по Ломброзо это «возврат к первобытному хищнику». Современная наука называет это просто формой лица." },
+    quote: { old: "«Преступникъ воспроизводитъ въ себѣ дикаго человѣка» — такъ думали. Мы воспроизводимъ это как анекдотъ.",
+             ru:  "«Преступник воспроизводит в себе дикого человека» — так думали. Мы воспроизводим это как анекдот." } },
+  thief: { name: { old: "ВОРОВСКОЙ ТИПЪ", ru: "ВОРОВСКОЙ ТИП" },
+    desc: { old: "Вытянутое лицо, блуждающий взгляд, живые черты — Ломброзо приписывал этот набор «ловкости рукъ».",
+            ru:  "Вытянутое лицо, блуждающий взгляд, живые черты — Ломброзо приписывал этот набор «ловкости рук»." },
+    quote: { old: "«У вора лицо подвижное, глаза бегающіе» — писалъ онъ, не подозревая программистовъ.",
+             ru:  "«У вора лицо подвижное, глаза бегающие» — писал он, не подозревая программистов." } },
+  swind: { name: { old: "МОШЕННИЧЕСКІЙ ТИПЪ", ru: "МОШЕННИЧЕСКИЙ ТИП" },
+    desc: { old: "Выразительный нос и губы, плутовской наклон щелей. В XIX веке за это давали срок, в XXI — стартап.",
+            ru:  "Выразительный нос и губы, плутовской наклон щелей. В XIX веке за это давали срок, в XXI — стартап." },
+    quote: { old: "«Мошенникъ обаятеленъ» — единственный вывод профессора, не утративший силы.",
+             ru:  "«Мошенник обаятелен» — единственный вывод профессора, не утративший силы." } },
+  vagab: { name: { old: "БРОДЯЖІЙ ТИПЪ", ru: "БРОДЯЖИЙ ТИП" },
+    desc: { old: "Низкий лоб и асимметрия, по Ломброзо, — знак человека, не склонного к осёдлой рефлексии.",
+            ru:  "Низкий лоб и асимметрия, по Ломброзо, — знак человека, не склонного к оседлой рефлексии." },
+    quote: { old: "«Бродяга не любитъ труда» — говорилъ человек, написавший шесть томовъ.",
+             ru:  "«Бродяга не любит труда» — говорил человек, написавший шесть томов." } },
+  saint: { name: { old: "ДОБРОПОРЯДОЧНЫЙ ОБЫВАТЕЛЬ", ru: "ДОБРОПОРЯДОЧНЫЙ ОБЫВАТЕЛЬ" },
+    desc: { old: "Индекс атавизма низок. Ломброзо былъ бы разочарованъ, а вы, вероятно, нет.",
+            ru:  "Индекс атавизма низок. Ломброзо был бы разочарован, а вы, вероятно, нет." },
+    quote: { old: "«Не всякій, у кого правильный носъ, — честенъ. Но вы постарайтесь.» — апокрифъ",
+             ru:  "«Не всякий, у кого правильный нос, — честен. Но вы постарайтесь.» — апокриф" } },
+};
+
+/* ================================================================
+   ВЫБОР ЯЗЫКА
+================================================================ */
+const LANGS = ["old", "ru"];
+const qp = new URLSearchParams(location.search);
+let lang = qp.get("lang") || localStorage.getItem("lombroso_lang") || "old";
+if (!LANGS.includes(lang)) lang = "old";
+const t = k => I18N[lang][k];
+const bi = v => Array.isArray(v) ? v[lang === "old" ? 0 : 1] : v[lang];   // массив [old,ru] или объект {old,ru}
+
+function applyLang() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll(".lang-switch button").forEach(b =>
+    b.classList.toggle("active", b.dataset.lang === lang));
+  if (currentReport && lastBitmap) renderResults(currentReport, lastBitmap);
+}
+
+document.querySelectorAll(".lang-switch button").forEach(b => {
+  b.addEventListener("click", () => {
+    lang = b.dataset.lang;
+    localStorage.setItem("lombroso_lang", lang);
+    applyLang();
+  });
+});
 
 /* ================================================================
    КОНТУРЫ И ТОЧКИ (индексы MediaPipe FaceMesh, 478 точек)
@@ -295,6 +527,8 @@ function showStage(id) {
 let landmarker = null;
 let subjectName = null;      // чей портретъ (для «Дела дня»)
 let currentReport = null;
+let lastBitmap = null;
+let anaTimer = null;
 
 async function initModel(cpu) {
   if (landmarker) return;
@@ -342,7 +576,7 @@ async function openCamera() {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: {ideal: 1280} } });
     $("cam-video").srcObject = camStream;
   } catch (e) {
-    $("cam-err").textContent = "Камера недоступна: " + e.message + " — загрузите файл.";
+    $("cam-err").textContent = t("err_camera") + e.message + " — " + t("btn_upload").slice(2).toLowerCase();
     $("cam-err").style.display = "block";
     $("btn-shoot").disabled = true;
   }
@@ -369,37 +603,30 @@ function handleFile(file) {
   $("upload-err").style.display = "none";
   const img = new Image();
   img.onload = () => { URL.revokeObjectURL(img.src); subjectName = null; analyzeBitmap(img); };
-  img.onerror = () => showUploadError("Файл не похож на изображение.");
+  img.onerror = () => showUploadError(t("err_file"));
   img.src = URL.createObjectURL(file);
 }
 function showUploadError(msg) {
   const el = $("upload-err");
-  el.textContent = "⚠ " + msg;
+  el.textContent = msg.startsWith("⚠") ? msg : "⚠ " + msg;
   el.style.display = "block";
 }
 
 /* ================================================================
    АНАЛИЗ
 ================================================================ */
-const ANA_STEPS = [
-  "Загружаю антропометръ профессора…",
-  "Расставляю 478 мѣрныхъ точекъ…",
-  "Циркуль, линейка, лобъ…",
-  "Сверяю съ альбомомъ типовъ…",
-  "Составляю протоколъ…"
-];
-let anaTimer = null;
-
 async function analyzeBitmap(src) {
   showStage("stage-analyze");
   // превью на столе у профессора
   $("ana-photo").src = (src instanceof HTMLCanvasElement)
     ? src.toDataURL("image/jpeg", .9) : src.src;
+
+  const ANA_KEYS = ["step_1","step_2","step_3","step_4","step_5"];
   let step = 0;
-  $("ana-status").textContent = ANA_STEPS[0];
+  $("ana-status").textContent = t(ANA_KEYS[0]);
   anaTimer = setInterval(() => {
-    step = Math.min(step + 1, ANA_STEPS.length - 1);
-    $("ana-status").textContent = ANA_STEPS[step];
+    step = Math.min(step + 1, ANA_KEYS.length - 1);
+    $("ana-status").textContent = t(ANA_KEYS[step]);
   }, 900);
 
   try {
@@ -423,21 +650,24 @@ async function analyzeBitmap(src) {
     await initModel(cpu);
     const res = landmarker.detect(bitmap);
     if (!res.faceLandmarks || !res.faceLandmarks.length) {
-      throw new Error("ЛИЦО НЕ НАЙДЕНО. Профессоръ отказывается работать без лица.");
+      const e = new Error(t("err_no_face"));
+      e.noFace = true;
+      throw e;
     }
 
     const pts = res.faceLandmarks[0].map(l => ({ x: l.x * w, y: l.y * h }));
     const report = measure(pts, w, h);
 
+    lastBitmap = bitmap;
     renderResults(report, bitmap);
     if (params.has("autotest")) dumpDebug(report);
   } catch (e) {
     clearInterval(anaTimer);
-    if (String(e.message).startsWith("ЛИЦО НЕ НАЙДЕНО")) {
-      showUploadError(e.message.replace("ЛИЦО НЕ НАЙДЕНО. ", ""));
+    if (e.noFace) {
+      showUploadError(e.message.replace(/^⚠\s*/, ""));
       showStage("stage-upload");
     } else {
-      showUploadError("Аппаратъ сломался: " + e.message);
+      showUploadError(t("err_broken") + e.message);
       showStage("stage-upload");
       const params = new URLSearchParams(location.search);
       if (params.has("autotest")) {
@@ -454,8 +684,8 @@ function dumpDebug(report) {
   const out = {
     ok: true,
     index: Math.round(report.index),
-    type: report.type.name,
-    metrics: report.metrics.map(m => ({ roman: m.roman, name: m.name, value: m.valueStr, score: Math.round(m.score) }))
+    type: bi(report.type.name),
+    metrics: report.metrics.map(m => ({ roman: m.roman, name: bi(NAMES[m.id]), value: m.valueStr, score: Math.round(m.score) }))
   };
   const el = $("debug-out");
   el.textContent = JSON.stringify(out);
@@ -473,63 +703,47 @@ function measure(p, W, H) {
   // (10 — верх meshes у линии волос, поэтому норма здесь ~122–130, а не классические 85–95)
   const fi = dist(p,10,152) / dist(p,234,454) * 100;
   const sFi = Math.max(ramp(fi, 128, 142) * 100, ramp(124, 124, 112) * 50);
-  const fiBand = fi > 130 ? ["лептопрозопъ — лицо узкое, вытянутое",
-                            "«воровская» вытянутость: Ломброзо радъ бы ошибиться"]
-              : fi < 122 ? ["эврипрозопъ — лицо широкое, тяжёлое", "тупая массивность предковъ смотритъ на насъ"]
-                        : ["мезопрозопъ — пропорціи классическія", "греческий канонъ; скучно, но надёжно"];
+  const fiBand = fi > 130 ? "fi_high" : fi < 122 ? "fi_low" : "fi_mid";
 
   // --- II. массивность челюсти ---
   const jaw = dist(p,172,397) / dist(p,234,454) * 100;
   const sJaw = ramp(jaw, 78, 92) * 100;
-  const jawBand = jaw > 84 ? ["челюсть массивная, тяжёлая", "знаменитый «скатъ к насилію»: жевательныя мышцы решаютъ всё"]
-              : jaw < 74 ? ["челюсть изящная, слабая", "жертва, а не хищникъ — по крайней мѣрѣ по этой части"]
-                         : ["челюсть въ нормѣ", "хлебъ жевать можетъ, преступленія не навлекаетъ"];
+  const jawBand = jaw > 84 ? "jaw_high" : jaw < 74 ? "jaw_low" : "jaw_mid";
 
   // --- III. скулы ---
   const cheek = dist(p,234,454) / dist(p,10,152) * 100;
   const sCheek = ramp(cheek, 86, 100) * 100;
-  const cheekBand = cheek > 90 ? ["скулы высокія, широкія", "монголоидный отзвукъ, писалъ бы профессоръ — и ошибался бы"]
-               : ["скулы умеренныя", "европейская посредственность черепа"];
+  const cheekBand = cheek > 90 ? "cheek_hi" : "cheek_mi";
 
   // --- IV. посадка глаз ---
   const ic = dist(p,133,362);
   const ew = (dist(p,33,133) + dist(p,362,263)) / 2;
   const eyeR = ic / ew;
   const sEye = Math.max(ramp(eyeR, 1.12, 1.32) * 100, ramp(0.88, 0.78, 0.88) * 45);
-  const eyeBand = eyeR > 1.12 ? ["глаза широко посажены", "взоръ блуждающій, воровской — такъ онъ говорилъ, представь себе"]
-                : eyeR < 0.88 ? ["глаза близко посажены", "взглядъ сосредоточенный, упрямый"]
-                              : ["посадка глазъ каноническая", "Поликлетъ одобрилъ бы"];
+  const eyeBand = eyeR > 1.12 ? "eye_wide" : eyeR < 0.88 ? "eye_clse" : "eye_norm";
 
   // --- V. наклон глазныхъ щелей ---
   const tiltL = deg(Math.atan2(p[133].y - p[33].y, Math.abs(p[33].x - p[133].x)));
   const tiltR = deg(Math.atan2(p[362].y - p[263].y, Math.abs(p[263].x - p[362].x)));
   const tilt = (tiltL + tiltR) / 2;   // >0 — внешніе углы выше
   const sTilt = Math.max(ramp(-tilt, -1, -8) * 100, ramp(tilt, 10, 20) * 60);
-  const tiltBand = tilt < -1 ? ["внешніе углы опущены", "взглядъ тяжёлый, угрюмый — «убійственный наклонъ» по Ломброзо"]
-                 : tilt > 10 ? ["щели подняты, плутовское выраженіе", "Мона Лиза нервничаетъ"]
-                             : ["наклонъ щелей спокойный", "взглядъ честного налогоплательщика"];
+  const tiltBand = tilt < -1 ? "tilt_dn" : tilt > 10 ? "tilt_up" : "tilt_nm";
 
   // --- VI. нос ---
   const nw = dist(p,129,358), nl = dist(p,168,2);
   const noseIdx = nw / nl * 100;
   const sNose = ramp(noseIdx, 74, 92) * 100;
-  const noseBand = noseIdx > 78 ? ["носъ широкий, ноздри раскрыты", "атавистическій носъ: чутьё преступника — увы, метафора"]
-                : noseIdx < 62 ? ["носъ узкій, длинный", "аристократическая горбинка не заставила себя ждать"]
-                                : ["носъ мѣрный", "обоняніе въ порядкѣ, совесть тоже"];
+  const noseBand = noseIdx > 78 ? "nose_wd" : noseIdx < 62 ? "nose_th" : "nose_nm";
 
   // --- VII. губы ---
   const lipH = (dist(p,0,17) - dist(p,13,14)) / dist(p,10,152) * 100;
   const sLips = ramp((5.5 - lipH), 0, 1.8) * 100;   // тонкіе губы — выше баллъ
-  const lipsBand = lipH < 4.5 ? ["губы тонкіе, сжатыя", "«у вора губы тонкі, взглядъ быстръ» — дословно изъ монографіи"]
-                 : lipH > 7.0 ? ["губы полныя, чувственныя", "склонность к удовольствіямъ, а не к кражамъ"]
-                              : ["губы мѣрныя", "целоваться умеетъ, воровать не обязано"];
+  const lipsBand = lipH < 4.5 ? "lips_th" : lipH > 7.0 ? "lips_fl" : "lips_nm";
 
   // --- VIII. лобъ ---
   const fr = dist(p,10,168) / dist(p,168,152);
   const sFore = ramp(0.40, 0.40, 0.30) * 100;
-  const foreBand = fr < 0.36 ? ["лобъ низкій, покатый", "«органъ размышленія недоразвитъ» — наука въ ужасѣ отъ такихъ фразъ"]
-                 : fr > 0.46 ? ["лобъ высокій, развитый", "философъ или сенаторъ; преступленія — только налоговые"]
-                             : ["лобъ средній", "мысли помещаются, но не блещутъ"];
+  const foreBand = fr < 0.36 ? "fore_lo" : fr > 0.46 ? "fore_hi" : "fore_md";
 
   // --- IX. асимметрія ---
   const mx = (p[168].x + p[152].x) / 2;
@@ -542,20 +756,18 @@ function measure(p, W, H) {
   }
   asym = asym / (pairs.length * bizyg) * 100;   // % от ширины лица — устойчиво к повороту
   const sAsym = ramp(asym, 2, 6) * 100;
-  const asymBand = asym > 5 ? ["лицо заметно несимметрично", "любимая улика Ломброзо: кривизна души написана на скулахъ"]
-                 : asym < 2 ? ["лицо симметрично", "правильность подозрительная — ангелы тоже таковы"]
-                            : ["лёгкая асимметрія", "живое лицо, а не маска"];
+  const asymBand = asym > 5 ? "asym_hi" : asym < 2 ? "asym_lo" : "asym_md";
 
   const metrics = [
-    { roman:"I",  name:"Лицевой указатель",   valueStr: fi.toFixed(1),                    score:sFi,   band:fiBand },
-    { roman:"II", name:"Массивность челюсти", valueStr: jaw.toFixed(1),                   score:sJaw,  band:jawBand },
-    { roman:"III",name:"Скулы",               valueStr: cheek.toFixed(1),                 score:sCheek,band:cheekBand },
-    { roman:"IV", name:"Посадка глаз",        valueStr: eyeR.toFixed(2),                  score:sEye,  band:eyeBand },
-    { roman:"V",  name:"Наклонъ глазныхъ щелей", valueStr: (tilt>0?"+":"")+tilt.toFixed(1)+"°", score:sTilt, band:tiltBand },
-    { roman:"VI", name:"Носовой указатель",   valueStr: noseIdx.toFixed(1),               score:sNose, band:noseBand },
-    { roman:"VII",name:"Губы",                valueStr: lipH.toFixed(2)+"%",              score:sLips, band:lipsBand },
-    { roman:"VIII",name:"Лобъ",               valueStr: fr.toFixed(2),                    score:sFore, band:foreBand },
-    { roman:"IX", name:"Асимметрія лица",     valueStr: asym.toFixed(1)+"%",              score:sAsym, band:asymBand },
+    { roman:"I",   id:"fi",    valueStr: fi.toFixed(1),                       score:sFi,   band:fiBand },
+    { roman:"II",  id:"jaw",   valueStr: jaw.toFixed(1),                      score:sJaw,  band:jawBand },
+    { roman:"III", id:"cheek", valueStr: cheek.toFixed(1),                    score:sCheek,band:cheekBand },
+    { roman:"IV",  id:"eye",   valueStr: eyeR.toFixed(2),                     score:sEye,  band:eyeBand },
+    { roman:"V",   id:"tilt",  valueStr: (tilt>0?"+":"")+tilt.toFixed(1)+"°", score:sTilt, band:tiltBand },
+    { roman:"VI",  id:"nose",  valueStr: noseIdx.toFixed(1),                  score:sNose, band:noseBand },
+    { roman:"VII", id:"lips",  valueStr: lipH.toFixed(2)+"%",                 score:sLips, band:lipsBand },
+    { roman:"VIII",id:"fore",  valueStr: fr.toFixed(2),                       score:sFore, band:foreBand },
+    { roman:"IX",  id:"asym",  valueStr: asym.toFixed(1)+"%",                 score:sAsym, band:asymBand },
   ];
 
   // --- сводный индекс и тип ---
@@ -567,26 +779,9 @@ function measure(p, W, H) {
   const tSwind  = 0.40*sNose + 0.35*sLips + 0.25*sTilt;
   const tVagab  = 0.55*sFore + 0.45*sAsym;
 
-  const TYPES = {
-    murder: { name:"НАСИЛЬСТВЕННЫЙ ТИПЪ",
-      desc:"Тяжёлая челюсть, скулы, асимметрия — по Ломброзо это «возвратъ къ первобытному хищнику». Современная наука называет это просто формой лица.",
-      quote:"«Преступникъ воспроизводитъ въ себѣ дикаго человѣка» — такъ думали. Мы воспроизводимъ это как анекдотъ." },
-    thief: { name:"ВОРОВСКОЙ ТИПЪ",
-      desc:"Вытянутое лицо, блуждающий взгляд, живые черты — Ломброзо приписывал этот набор «ловкости рук».",
-      quote:"«У вора лицо подвижное, глаза бегающіе» — писалъ онъ, не подозревая программистовъ." },
-    swind: { name:"МОШЕННИЧЕСКІЙ ТИПЪ",
-      desc:"Выразительный нос и губы, плутовской наклон щелей. В XIX веке за это давали срок, в XXI — стартап.",
-      quote:"«Мошенникъ обаятеленъ» — единственный вывод профессора, не утративший силы." },
-    vagab: { name:"БРОДЯЖІЙ ТИПЪ",
-      desc:"Низкий лоб и асимметрия, по Ломброзо, — знак человека, не склонного к осёдлой рефлексии.",
-      quote:"«Бродяга не любитъ труда» — говорилъ человек, написавший шесть томовъ." },
-  };
-
   let type, idx = Math.round(index);
   if (index < 28) {
-    type = { name:"ДОБРОПОРЯДОЧНЫЙ ОБЫВАТЕЛЬ",
-      desc:"Индекс атавизма низок. Ломброзо был бы разочарован, а вы, вероятно, нет.",
-      quote:"«Не всякій, у кого правильный носъ, — честенъ. Но вы постарайтесь.» — апокрифъ" };
+    type = TYPES.saint;
   } else {
     const scores = { murder:tMurder, thief:tThief, swind:tSwind, vagab:tVagab };
     const key = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
@@ -603,33 +798,34 @@ function renderResults(report, bitmap) {
   showStage("stage-results");
   currentReport = report;
 
-  $("v-type").textContent = report.type.name;
-  $("v-quote").textContent = report.type.quote;
+  $("v-type").textContent = bi(report.type.name);
+  $("v-quote").textContent = bi(report.type.quote);
   $("gauge-num").textContent = Math.round(report.index) + "%";
   $("gauge-num").style.color = report.index > 60 ? "var(--accent)" : "var(--ink)";
 
   $("planche-cap").textContent =
-    "на планшетѣ: " + (subjectName || "неизвѣстный субъектъ") +
-    " · осмотръ завершенъ";
+    bi({ old: "на планшетѣ: ", ru: "на планшете: " }) +
+    (subjectName || t("cap_subject")) + " · " + t("cap_done");
 
   const box = $("metrics");
   box.innerHTML = "";
   report.metrics.forEach((m, i) => {
+    const band = bi(BANDS[m.band]);
     const d = document.createElement("div");
     d.className = "metric";
     d.innerHTML = `
       <div class="row1">
-        <span class="name"><span class="roman">${m.roman}</span>${m.name}</span>
+        <span class="name"><span class="roman">${m.roman}</span>${bi(NAMES[m.id])}</span>
         <span class="num">${m.valueStr}</span>
       </div>
       <div class="bar"><div class="fill"></div></div>
-      <div class="note">${m.band[0]}. ${m.band[1]}</div>`;
+      <div class="note">${band[0]}. ${band[1]}</div>`;
     box.appendChild(d);
     setTimeout(() => d.querySelector(".fill").style.width = clamp(m.score, 3, 100) + "%", 80 + i * 90);
   });
 
-  $("v-summary").textContent = report.type.desc +
-    ` Сводный атавистический индекс — ${Math.round(report.index)} из 100. Измерений проведено: ${report.metrics.length}. Точек на лице: 478.`;
+  $("v-summary").textContent = bi(report.type.desc) + " " +
+    t("summary_tail").replace("{n}", Math.round(report.index));
 
   drawPlanche(report, bitmap);
 }
@@ -643,7 +839,7 @@ function drawPlanche(report, bitmap) {
   const ctx = canvas.getContext("2d");
 
   const MAXW = 1200;
-  const k = Math.min(1, MAXW / bitmap.width);
+  const k = Math.min(1, bitmap.width / MAXW);
   const W = Math.round(bitmap.width * k), H = Math.round(bitmap.height * k);
   const PLATE = 74;                       // нижняя табличка
   canvas.width = W; canvas.height = H + PLATE;
@@ -780,12 +976,12 @@ function drawPlanche(report, bitmap) {
     });
   };
   arcText("ПРОФ. ЛОМБРОЗО", 52, Math.PI * 1.15, Math.PI * 1.85, 12.5);
-  arcText("ОСМОТРѢНО", 52, Math.PI * 0.15, Math.PI * 0.85, 10.5);
+  arcText(t("stamp_ok"), 52, Math.PI * 0.15, Math.PI * 0.85, 10.5);
   ctx.font = "900 30px 'Playfair Display', serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(Math.round(report.index), 0, -2);
   ctx.font = "700 11px 'Playfair Display', serif";
-  ctx.fillText("ИНДЕКСЪ", 0, 22);
+  ctx.fillText(t("stamp_idx"), 0, 22);
   ctx.restore();
 
   // нижняя табличка
@@ -796,15 +992,15 @@ function drawPlanche(report, bitmap) {
   ctx.fillStyle = "#e8dcc0";
   ctx.font = "700 13px 'IM Fell English', serif";
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText("КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ", 36, H + 15 + PLATE/2 - 9);
+  ctx.fillText(t("plate_org"), 36, H + 15 + PLATE/2 - 9);
   ctx.font = "italic 11px 'IM Fell English', serif";
   ctx.fillStyle = "#b8a67f";
-  ctx.fillText("atavismo · антропометрія по 478 точкамъ", 36, H + 15 + PLATE/2 + 10);
+  ctx.fillText(t("plate_sub"), 36, H + 15 + PLATE/2 + 10);
   ctx.textAlign = "right";
   ctx.fillStyle = "#e8dcc0";
   ctx.font = "700 13px 'IM Fell English', serif";
   const plateNo = String(Math.floor(100 + Math.random() * 900));
-  ctx.fillText("ПЛАНШЕТЪ № " + plateNo, W - 36, H + 15 + PLATE/2 - 9);
+  ctx.fillText(t("plate_no") + plateNo, W - 36, H + 15 + PLATE/2 - 9);
   ctx.font = "italic 11px 'IM Fell English', serif";
   ctx.fillStyle = "#b8a67f";
   ctx.fillText(new Date().toLocaleDateString("ru-RU"), W - 36, H + 15 + PLATE/2 + 10);
@@ -824,26 +1020,26 @@ $("btn-download").addEventListener("click", () => {
 });
 
 function toast(msg) {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(t._h);
-  t._h = setTimeout(() => t.classList.remove("show"), 2600);
+  const tEl = $("toast");
+  tEl.textContent = msg;
+  tEl.classList.add("show");
+  clearTimeout(tEl._h);
+  tEl._h = setTimeout(() => tEl.classList.remove("show"), 2600);
 }
 
 $("btn-share").addEventListener("click", async () => {
   if (!currentReport) return;
-  toast("Готовлю планшетъ…");
+  toast(t("toast_prepare"));
   const blob = await new Promise(r => $("planche").toBlob(r, "image/png"));
   const top3 = [...currentReport.metrics].sort((a, b) => b.score - a.score).slice(0, 3)
-    .map(x => `${x.roman}. ${x.name}: ${Math.round(x.score)}%`).join("\n");
-  const text = `Протоколъ проф. Ломброзо\n` +
-    `Вердиктъ: ${currentReport.type.name}\n` +
-    `Атавистическій индексъ: ${Math.round(currentReport.index)}%\n\n${top3}\n\n— аппаратъ @ksodikend`;
+    .map(x => `${x.roman}. ${bi(NAMES[x.id])}: ${Math.round(x.score)}%`).join("\n");
+  const text = `${t("share_title")}\n` +
+    `${t("share_verdict")} ${bi(currentReport.type.name)}\n` +
+    `${t("share_index")} ${Math.round(currentReport.index)}%\n\n${top3}\n\n${t("share_from")}`;
   try {
     const file = new File([blob], "lombroso_planche.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Кабинетъ Ломброзо", text });
+      await navigator.share({ files: [file], title: t("share_title"), text });
       return;
     }
     throw new Error("no-share");
@@ -851,9 +1047,9 @@ $("btn-share").addEventListener("click", async () => {
     if (e && e.name === "AbortError") return;   // пользователь закрыл шторку
     try {
       await navigator.clipboard.writeText(text);
-      toast("Текстъ вердикта скопированъ — несите въ телеграмъ");
+      toast(t("toast_copied"));
     } catch {
-      toast("Поделиться не удалось, но планшетъ можно скачать");
+      toast(t("toast_fail"));
     }
   }
 });
@@ -867,12 +1063,12 @@ $("btn-restart").addEventListener("click", () => {
    ДѢЛО ДНЯ — знаменитости изъ общаго достоянія (Wikimedia Commons)
 ================================================================ */
 const GALLERY = [
-  { name: "Левъ Николаевичъ Толстой",        file: "L.N.Tolstoy_Prokudin-Gorsky.jpg" },
-  { name: "Федоръ Михайловичъ Достоевскій",  file: "Dostoevsky 1872.jpg" },
-  { name: "Антонъ Павловичъ Чеховъ",         file: "Anton Chekhov 1889.jpg" },
-  { name: "Фридрихъ Ницше",                  file: "Nietzsche187a.jpg" },
-  { name: "Альбертъ Эйнштейнъ",              file: "Albert_Einstein_Head.jpg" },
-  { name: "проф. Чезаре Ломброзо (самъ)",    file: "Cesare Lombroso. Photogravure. Wellcome V0026740 (cropped).jpg" },
+  { name: { old: "Левъ Николаевичъ Толстой",       ru: "Лев Николаевич Толстой" },       file: "L.N.Tolstoy_Prokudin-Gorsky.jpg" },
+  { name: { old: "Федоръ Михайловичъ Достоевскій", ru: "Фёдор Михайлович Достоевский" }, file: "Dostoevsky 1872.jpg" },
+  { name: { old: "Антонъ Павловичъ Чеховъ",        ru: "Антон Павлович Чехов" },         file: "Anton Chekhov 1889.jpg" },
+  { name: { old: "Фридрихъ Ницше",                 ru: "Фридрих Ницше" },                file: "Nietzsche187a.jpg" },
+  { name: { old: "Альбертъ Эйнштейнъ",             ru: "Альберт Эйнштейн" },             file: "Albert_Einstein_Head.jpg" },
+  { name: { old: "проф. Чезаре Ломброзо (самъ)",   ru: "проф. Чезаре Ломброзо (сам)" },  file: "Cesare Lombroso. Photogravure. Wellcome V0026740 (cropped).jpg" },
 ];
 
 $("btn-gallery").addEventListener("click", () => {
@@ -886,17 +1082,23 @@ function loadGalleryFace(pick, pool) {
   const img = new Image();
   img.crossOrigin = "anonymous";   // чтобы canvas не испачкался
   img.onload = () => {
-    subjectName = pick.name;
+    subjectName = bi(pick.name);
     $("upload-err").style.display = "none";
     analyzeBitmap(img);
   };
   img.onerror = () => {
     const rest = pool.filter(x => x.file !== pick.file);
-    if (!rest.length) return showUploadError("Архивъ недоступенъ, попробуйте позже.");
+    if (!rest.length) return showUploadError(t("err_gallery"));
     loadGalleryFace(rest[Math.floor(Math.random() * rest.length)], rest);
   };
   img.src = url;
 }
+
+/* ================================================================
+   СТАРТ
+================================================================ */
+document.title = t("h1").charAt(0) + t("h1").slice(1).toLowerCase();
+applyLang();
 
 /* ================================================================
    АВТОТЕСТ (?autotest=file.jpg)
