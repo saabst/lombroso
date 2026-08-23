@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кабинет криминальной антропологии проф. Ломброзо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #efe4cf;
+    --paper-dark: #e3d5b8;
+    --ink: #2b2118;
+    --ink-soft: #5a4a38;
+    --accent: #7a1f1f;
+    --gold: #9c7c3c;
+    --bg: #17130e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 20%, #2a2218 0%, var(--bg) 70%);
+    color: var(--ink);
+    font-family: "Playfair Display", Georgia, serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px 40px;
+  }
+  header { text-align: center; margin-bottom: 22px; color: var(--paper); }
+  header .over { font-family: "IM Fell English", serif; letter-spacing: 4px;
+                 font-size: 13px; color: var(--gold); text-transform: uppercase; }
+  header h1 { font-size: clamp(22px, 4vw, 34px); font-weight: 900; margin: 6px 0 2px;
+              letter-spacing: 1px; }
+  header .sub { font-family: "IM Fell English", serif; font-style: italic;
+                color: #c9b995; font-size: 15px; }
+  header .rule { width: 340px; max-width: 80vw; height: 14px; margin: 12px auto 0;
+    background:
+      linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent) center/100% 1px no-repeat;
+    position: relative; }
+  header .rule::after { content: "❦"; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -52%); color: var(--gold); background: #221b12;
+    padding: 0 10px; font-size: 14px; }
+
+  main { width: 100%; max-width: 1060px; }
+  .plate {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,250,235,.5), transparent 60%),
+      var(--paper);
+    border: 1px solid #b9a67f;
+    box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px #a08c62, 0 30px 70px rgba(0,0,0,.6);
+    border-radius: 3px;
+    padding: 34px clamp(18px, 4vw, 48px) 30px;
+    position: relative;
+  }
+  .plate::before { content: ""; position: absolute; inset: 10px; pointer-events: none;
+    border: 1px solid rgba(90,74,56,.35); }
+
+  .stage { display: none; }
+  .stage.active { display: block; }
+
+  /* ---------- Загрузка ---------- */
+  #drop {
+    border: 2px dashed #a08c62; border-radius: 4px;
+    padding: 46px 20px; text-align: center; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  #drop:hover, #drop.drag { background: rgba(156,124,60,.12); border-color: var(--accent); }
+  #drop .icon { font-size: 44px; }
+  #drop h2 { font-size: 20px; margin: 10px 0 4px; }
+  #drop p { font-family: "IM Fell English", serif; color: var(--ink-soft); font-size: 14px; }
+  .btnrow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+  button.btn {
+    font-family: "Playfair Display", serif; font-weight: 700; font-size: 15px;
+    background: var(--ink); color: var(--paper); border: none;
+    padding: 12px 26px; cursor: pointer; letter-spacing: .5px;
+    box-shadow: 0 3px 0 #000, inset 0 0 0 1px rgba(255,255,255,.15);
+    transition: transform .1s, background .2s;
+  }
+  button.btn:hover { background: #3d2f21; }
+  button.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+  button.btn.red { background: var(--accent); }
+  button.btn.ghost { background: transparent; color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--ink); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+
+  /* ---------- Камера ---------- */
+  #cam-modal { position: fixed; inset: 0; background: rgba(10,8,5,.92);
+    display: none; align-items: center; justify-content: center; z-index: 50; flex-direction: column; gap: 16px; }
+  #cam-modal.open { display: flex; }
+  #cam-video { max-width: min(92vw, 640px); max-height: 70vh; border: 6px solid var(--paper-dark);
+    box-shadow: 0 20px 60px #000; transform: scaleX(-1); background: #000; }
+  #cam-err { color: #e8c9a0; font-family: "IM Fell English", serif; display: none; }
+
+  /* ---------- Анализ ---------- */
+  #stage-analyze { text-align: center; padding: 40px 0 30px; }
+  .quill { font-size: 52px; animation: dip 1.6s ease-in-out infinite; display: inline-block; }
+  @keyframes dip { 0%,100% { transform: rotate(-8deg) translateY(0);} 50% { transform: rotate(6deg) translateY(6px);} }
+  #ana-status { font-family: "IM Fell English", serif; font-size: 17px; margin-top: 18px; color: var(--ink); }
+  .scanline { width: min(420px, 80vw); height: 3px; margin: 22px auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan 1.8s ease-in-out infinite; }
+  @keyframes scan { 0%,100% { transform: scaleX(.2); opacity:.4 } 50% { transform: scaleX(1); opacity: 1 } }
+
+  /* ---------- Результаты ---------- */
+  .verdict-head { text-align: center; margin-bottom: 24px; }
+  .verdict-head .over { font-family: "IM Fell English", serif; letter-spacing: 3px;
+    font-size: 12px; color: var(--accent); text-transform: uppercase; }
+  .verdict-head h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 900; margin: 4px 0; }
+  .verdict-head .quote { font-family: "IM Fell English", serif; font-style: italic;
+    color: var(--ink-soft); font-size: 15px; max-width: 640px; margin: 8px auto 0; }
+
+  .cols { display: grid; grid-template-columns: minmax(280px, 460px) 1fr; gap: 30px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+  #planche-wrap { text-align: center; }
+  #planche { width: 100%; height: auto; border: 1px solid #a08c62;
+    box-shadow: 0 10px 30px rgba(43,33,24,.35); }
+  #planche-cap { font-family: "IM Fell English", serif; font-size: 12px;
+    color: var(--ink-soft); margin-top: 8px; }
+
+  .gauge-wrap { text-align: center; margin-bottom: 18px; }
+  .gauge-num { font-size: 40px; font-weight: 900; }
+  .gauge-lab { font-family: "IM Fell English", serif; font-size: 13px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+
+  .metric { margin-bottom: 13px; }
+  .metric .row1 { display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 14.5px; gap: 10px; }
+  .metric .name { font-weight: 700; }
+  .metric .num { font-family: "IM Fell English", serif; color: var(--accent); white-space: nowrap; }
+  .metric .bar { height: 7px; background: #d8c9a6; margin-top: 5px; position: relative;
+    box-shadow: inset 0 0 0 1px rgba(90,74,56,.4); }
+  .metric .fill { position: absolute; inset: 0 auto 0 0; width: 0%;
+    background: linear-gradient(90deg, #9c7c3c, var(--accent)); transition: width .8s ease; }
+  .metric .note { font-family: "IM Fell English", serif; font-size: 13px;
+    color: var(--ink-soft); margin-top: 4px; font-style: italic; }
+  .metric .roman { display: inline-block; min-width: 24px; color: var(--gold); font-weight: 900; }
+
+  .verdict-box { margin-top: 22px; background: rgba(122,31,31,.07);
+    border: 1px solid rgba(122,31,31,.35); padding: 16px 18px; }
+  .verdict-box h3 { font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px; }
+  .verdict-box p { font-size: 14.5px; line-height: 1.55; }
+
+  footer { margin-top: 26px; max-width: 860px; text-align: center;
+    color: #9b8a6c; font-family: "IM Fell English", serif; font-size: 13px; line-height: 1.6; }
+  footer b { color: #c9b995; }
+
+  #debug-out { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="over">Turin · 1876 · Отделъ атавизмовъ</div>
+  <h1>КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ</h1>
+  <div class="sub">судебный портретный аппаратъ системы проф. Чезаре Ломброзо</div>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <!-- ============ ЭТАП 1: ЗАГРУЗКА ============ -->
+  <section class="stage active" id="stage-upload">
+    <div class="plate">
+      <div id="drop">
+        <div class="icon">🖼</div>
+        <h2>Представьте портретъ на осмотръ</h2>
+        <p>перетащите файлъ сюда · вставьте изъ буфера (Ctrl+V) · или выберите ниже</p>
+      </div>
+      <input type="file" id="file-input" accept="image/*" hidden>
+      <div class="btnrow">
+        <button class="btn" id="btn-upload">📁 Загрузитьъ фото</button>
+        <button class="btn ghost" id="btn-camera">📷 Сфотографировать</button>
+      </div>
+      <div id="upload-err" style="display:none; margin-top:16px; text-align:center;
+           font-family:'IM Fell English',serif; color:var(--accent);"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЭТАП 2: АНАЛИЗ ============ -->
+  <section class="stage" id="stage-analyze">
+    <div class="plate">
+      <div class="quill">🖋️</div>
+      <div id="ana-status">Подготавливаю циркуль и линейку…</div>
+      <div class="scanline"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЭТАП 3: РЕЗУЛЬТАТ ============ -->
+  <section class="stage" id="stage-results">
+    <div class="plate">
+      <div class="verdict-head">
+        <div class="over">Протоколъ осмотра</div>
+        <h2 id="v-type">—</h2>
+        <div class="quote" id="v-quote"></div>
+      </div>
+
+      <div class="cols">
+        <div id="planche-wrap">
+          <canvas id="planche"></canvas>
+          <div id="planche-cap">планшетъ съ отметками — правый кликъ или кнопка ниже</div>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn red" id="btn-download">⬇ Скачатьъ планшетъ</button>
+            <button class="btn ghost" id="btn-restart">↺ Другой портретъ</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="gauge-wrap">
+            <div class="gauge-num" id="gauge-num">0%</div>
+            <div class="gauge-lab">атавистическій индексъ</div>
+          </div>
+          <div id="metrics"></div>
+          <div class="verdict-box">
+            <h3>Заключеніе комиссіи</h3>
+            <p id="v-summary"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>Историческая справка.</b> Чезаре Ломброзо (1835–1909) полагал, что преступника
+  можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку.
+  Его теория была опровергнута наукой и послужила основой для дискриминационных практик.
+  Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр.
+  Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.
+</footer>
+
+<!-- Камера -->
+<div id="cam-modal">
+  <video id="cam-video" autoplay playsinline muted></video>
+  <div id="cam-err"></div>
+  <div class="btnrow">
+    <button class="btn red" id="btn-shoot">📷 Снять</button>
+    <button class="btn ghost" id="btn-cam-close">Отмена</button>
+  </div>
+</div>
+
+<div id="debug-out"></div>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+/* ================================================================
+   КОНТУРЫ И ТОЧКИ (индексы MediaPipe FaceMesh, 478 точек)
+================================================================ */
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const L_EYE = [33,7,163,144,145,153,154,155,133];
+const R_EYE = [362,382,381,380,374,373,390,249,263];
+const L_BROW = [70,63,105,66,107];
+const R_BROW = [336,296,334,293,300];
+const NOSE = [168,6,197,195,5,4,98,97,2,326,327];
+const MOUTH = [61,40,37,0,267,270,291,321,314,17,84,91];
+
+/* ================================================================
+   УТИЛИТЫ
+================================================================ */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const dist = (p,a,b) => Math.hypot(p[a].x-p[b].x, p[a].y-p[b].y);
+const ramp = (v, a, b) => clamp((v-a)/(b-a), 0, 1);          // 0 при v<=a, 1 при v>=b
+const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX"];
+
+function showStage(id) {
+  document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+/* ================================================================
+   МОДЕЛЬ
+================================================================ */
+let landmarker = null;
+async function initModel(cpu) {
+  if (landmarker) return;
+  const fileset = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  landmarker = await FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: {
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      delegate: cpu ? "CPU" : "GPU"
+    },
+    runningMode: "IMAGE",
+    numFaces: 1
+  });
+}
+
+/* ================================================================
+   ВВОД ИЗОБРАЖЕНИЯ
+================================================================ */
+const drop = $("drop"), fileInput = $("file-input");
+drop.addEventListener("click", () => fileInput.click());
+$("btn-upload").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", e => {
+  const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/"));
+  if (f) handleFile(f);
+});
+window.addEventListener("paste", e => {
+  if (!$("stage-upload").classList.contains("active")) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+  if (item) handleFile(item.getAsFile());
+});
+
+/* Камера */
+let camStream = null;
+$("btn-camera").addEventListener("click", openCamera);
+$("btn-cam-close").addEventListener("click", closeCamera);
+$("btn-shoot").addEventListener("click", shoot);
+async function openCamera() {
+  $("cam-err").style.display = "none";
+  $("cam-modal").classList.add("open");
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: {ideal: 1280} } });
+    $("cam-video").srcObject = camStream;
+  } catch (e) {
+    $("cam-err").textContent = "Камера недоступна: " + e.message + " — загрузите файл.";
+    $("cam-err").style.display = "block";
+    $("btn-shoot").disabled = true;
+  }
+}
+function closeCamera() {
+  $("cam-modal").classList.remove("open");
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  $("btn-shoot").disabled = false;
+}
+function shoot() {
+  const v = $("cam-video");
+  if (!v.videoWidth) return;
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  const ctx = c.getContext("2d");
+  ctx.translate(c.width, 0); ctx.scale(-1, 1);   // зеркалим обратно
+  ctx.drawImage(v, 0, 0);
+  closeCamera();
+  analyzeBitmap(c);
+}
+
+function handleFile(file) {
+  $("upload-err").style.display = "none";
+  const img = new Image();
+  img.onload = () => { URL.revokeObjectURL(img.src); analyzeBitmap(img); };
+  img.onerror = () => showUploadError("Файл не похож на изображение.");
+  img.src = URL.createObjectURL(file);
+}
+function showUploadError(msg) {
+  const el = $("upload-err");
+  el.textContent = "⚠ " + msg;
+  el.style.display = "block";
+}
+
+/* ================================================================
+   АНАЛИЗ
+================================================================ */
+const ANA_STEPS = [
+  "Загружаю антропометръ профессора…",
+  "Расставляю 478 мѣрныхъ точекъ…",
+  "Циркуль, линейка, лобъ…",
+  "Сверяю съ альбомомъ типовъ…",
+  "Составляю протоколъ…"
+];
+let anaTimer = null;
+
+async function analyzeBitmap(src) {
+  showStage("stage-analyze");
+  let step = 0;
+  $("ana-status").textContent = ANA_STEPS[0];
+  anaTimer = setInterval(() => {
+    step = Math.min(step + 1, ANA_STEPS.length - 1);
+    $("ana-status").textContent = ANA_STEPS[step];
+  }, 900);
+
+  try {
+    const params = new URLSearchParams(location.search);
+    const cpu = params.has("cpu");
+
+    let bitmap = await createImageBitmap(src, { imageOrientation: "from-image" });
+    // уменьшаем большие фото — модели хватает
+    const MAX = 1024;
+    let w = bitmap.width, h = bitmap.height;
+    if (Math.max(w, h) > MAX) {
+      const k = MAX / Math.max(w, h);
+      const c = document.createElement("canvas");
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
+      bitmap.close?.();
+      bitmap = await createImageBitmap(c);
+      w = c.width; h = c.height;
+    }
+
+    await initModel(cpu);
+    const res = landmarker.detect(bitmap);
+    if (!res.faceLandmarks || !res.faceLandmarks.length) {
+      throw new Error("ЛИЦО НЕ НАЙДЕНО. Профессоръ отказывается работать без лица.");
+    }
+
+    const pts = res.faceLandmarks[0].map(l => ({ x: l.x * w, y: l.y * h }));
+    const report = measure(pts, w, h);
+
+    renderResults(report, bitmap);
+    if (params.has("autotest")) dumpDebug(report);
+  } catch (e) {
+    clearInterval(anaTimer);
+    if (String(e.message).startsWith("ЛИЦО НЕ НАЙДЕНО")) {
+      showUploadError(e.message.replace("ЛИЦО НЕ НАЙДЕНО. ", ""));
+      showStage("stage-upload");
+    } else {
+      showUploadError("Аппаратъ сломался: " + e.message);
+      showStage("stage-upload");
+      const params = new URLSearchParams(location.search);
+      if (params.has("autotest")) {
+        $("debug-out").textContent = JSON.stringify({ ok: false, error: e.message, stack: String(e.stack || "").slice(0, 800) });
+        $("debug-out").style.display = "block";
+      }
+    }
+    return;
+  }
+  clearInterval(anaTimer);
+}
+
+function dumpDebug(report) {
+  const out = {
+    ok: true,
+    index: Math.round(report.index),
+    type: report.type.name,
+    metrics: report.metrics.map(m => ({ roman: m.roman, name: m.name, value: m.valueStr, score: Math.round(m.score) }))
+  };
+  const el = $("debug-out");
+  el.textContent = JSON.stringify(out);
+  el.style.display = "block";
+  document.title = "AUTOTEST_DONE";
+}
+
+/* ================================================================
+   АНТРОПОМЕТРІЯ — 9 измѣреній
+================================================================ */
+function measure(p, W, H) {
+  const deg = rad => rad * 180 / Math.PI;
+
+  // --- I. лицевой указатель ---
+  // (10 — верх meshes у линии волос, поэтому норма здесь ~122–130, а не классические 85–95)
+  const fi = dist(p,10,152) / dist(p,234,454) * 100;
+  const sFi = Math.max(ramp(fi, 128, 142) * 100, ramp(124, 124, 112) * 50);
+  const fiBand = fi > 130 ? ["лептопрозопъ — лицо узкое, вытянутое",
+                            "«воровская» вытянутость: Ломброзо радъ бы ошибиться"]
+              : fi < 122 ? ["эврипрозопъ — лицо широкое, тяжёлое", "тупая массивность предковъ смотритъ на насъ"]
+                        : ["мезопрозопъ — пропорціи классическія", "греческий канонъ; скучно, но надёжно"];
+
+  // --- II. массивность челюсти ---
+  const jaw = dist(p,172,397) / dist(p,234,454) * 100;
+  const sJaw = ramp(jaw, 78, 92) * 100;
+  const jawBand = jaw > 84 ? ["челюсть массивная, тяжёлая", "знаменитый «скатъ к насилію»: жевательныя мышцы решаютъ всё"]
+              : jaw < 74 ? ["челюсть изящная, слабая", "жертва, а не хищникъ — по крайней мѣрѣ по этой части"]
+                         : ["челюсть въ нормѣ", "хлебъ жевать можетъ, преступленія не навлекаетъ"];
+
+  // --- III. скулы ---
+  const cheek = dist(p,234,454) / dist(p,10,152) * 100;
+  const sCheek = ramp(cheek, 86, 100) * 100;
+  const cheekBand = cheek > 90 ? ["скулы высокія, широкія", "монголоидный отзвукъ, писалъ бы профессоръ — и ошибался бы"]
+               : ["скулы умеренныя", "европейская посредственность черепа"];
+
+  // --- IV. посадка глаз ---
+  const ic = dist(p,133,362);
+  const ew = (dist(p,33,133) + dist(p,362,263)) / 2;
+  const eyeR = ic / ew;
+  const sEye = Math.max(ramp(eyeR, 1.12, 1.32) * 100, ramp(0.88, 0.78, 0.88) * 45);
+  const eyeBand = eyeR > 1.12 ? ["глаза широко посажены", "взоръ блуждающій, воровской — такъ онъ говорилъ, представь себе"]
+                : eyeR < 0.88 ? ["глаза близко посажены", "взглядъ сосредоточенный, упрямый"]
+                              : ["посадка глазъ каноническая", "Поликлетъ одобрилъ бы"];
+
+  // --- V. наклон глазныхъ щелей ---
+  const tiltL = deg(Math.atan2(p[133].y - p[33].y, Math.abs(p[33].x - p[133].x)));
+  const tiltR = deg(Math.atan2(p[362].y - p[263].y, Math.abs(p[263].x - p[362].x)));
+  const tilt = (tiltL + tiltR) / 2;   // >0 — внешніе углы выше
+  const sTilt = Math.max(ramp(-tilt, -1, -8) * 100, ramp(tilt, 10, 20) * 60);
+  const tiltBand = tilt < -1 ? ["внешніе углы опущены", "взглядъ тяжёлый, угрюмый — «убійственный наклонъ» по Ломброзо"]
+                 : tilt > 10 ? ["щели подняты, плутовское выраженіе", "Мона Лиза нервничаетъ"]
+                             : ["наклонъ щелей спокойный", "взглядъ честного налогоплательщика"];
+
+  // --- VI. нос ---
+  const nw = dist(p,129,358), nl = dist(p,168,2);
+  const noseIdx = nw / nl * 100;
+  const sNose = ramp(noseIdx, 74, 92) * 100;
+  const noseBand = noseIdx > 78 ? ["носъ широкий, ноздри раскрыты", "атавистическій носъ: чутьё преступника — увы, метафора"]
+                : noseIdx < 62 ? ["носъ узкій, длинный", "аристократическая горбинка не заставила себя ждать"]
+                                : ["носъ мѣрный", "обоняніе въ порядкѣ, совесть тоже"];
+
+  // --- VII. губы ---
+  const lipH = (dist(p,0,17) - dist(p,13,14)) / dist(p,10,152) * 100;
+  const sLips = ramp((5.5 - lipH), 0, 1.8) * 100;   // тонкіе губы — выше баллъ
+  const lipsBand = lipH < 4.5 ? ["губы тонкіе, сжатыя", "«у вора губы тонкі, взглядъ быстръ» — дословно изъ монографіи"]
+                 : lipH > 7.0 ? ["губы полныя, чувственныя", "склонность к удовольствіямъ, а не к кражамъ"]
+                              : ["губы мѣрныя", "целоваться умеетъ, воровать не обязано"];
+
+  // --- VIII. лобъ ---
+  const fr = dist(p,10,168) / dist(p,168,152);
+  const sFore = ramp(0.40, 0.40, 0.30) * 100;
+  const foreBand = fr < 0.36 ? ["лобъ низкій, покатый", "«органъ размышленія недоразвитъ» — наука въ ужасѣ отъ такихъ фразъ"]
+                 : fr > 0.46 ? ["лобъ высокій, развитый", "философъ или сенаторъ; преступленія — только налоговые"]
+                             : ["лобъ средній", "мысли помещаются, но не блещутъ"];
+
+  // --- IX. асимметрія ---
+  const mx = (p[168].x + p[152].x) / 2;
+  const pairs = [[33,263],[61,291],[129,358],[105,334],[172,397]];
+  const bizyg = dist(p,234,454);
+  let asym = 0;
+  for (const [l, r] of pairs) {
+    const dl = Math.abs(mx - p[l].x), dr = Math.abs(p[r].x - mx);
+    asym += Math.abs(dl - dr);
+  }
+  asym = asym / (pairs.length * bizyg) * 100;   // % от ширины лица — устойчиво к повороту
+  const sAsym = ramp(asym, 2, 6) * 100;
+  const asymBand = asym > 5 ? ["лицо заметно несимметрично", "любимая улика Ломброзо: кривизна души написана на скулахъ"]
+                 : asym < 2 ? ["лицо симметрично", "правильность подозрительная — ангелы тоже таковы"]
+                            : ["лёгкая асимметрія", "живое лицо, а не маска"];
+
+  const metrics = [
+    { roman:"I",  name:"Лицевой указатель",   valueStr: fi.toFixed(1),                    score:sFi,   band:fiBand },
+    { roman:"II", name:"Массивность челюсти", valueStr: jaw.toFixed(1),                   score:sJaw,  band:jawBand },
+    { roman:"III",name:"Скулы",               valueStr: cheek.toFixed(1),                 score:sCheek,band:cheekBand },
+    { roman:"IV", name:"Посадка глаз",        valueStr: eyeR.toFixed(2),                  score:sEye,  band:eyeBand },
+    { roman:"V",  name:"Наклонъ глазныхъ щелей", valueStr: (tilt>0?"+":"")+tilt.toFixed(1)+"°", score:sTilt, band:tiltBand },
+    { roman:"VI", name:"Носовой указатель",   valueStr: noseIdx.toFixed(1),               score:sNose, band:noseBand },
+    { roman:"VII",name:"Губы",                valueStr: lipH.toFixed(2)+"%",              score:sLips, band:lipsBand },
+    { roman:"VIII",name:"Лобъ",               valueStr: fr.toFixed(2),                    score:sFore, band:foreBand },
+    { roman:"IX", name:"Асимметрія лица",     valueStr: asym.toFixed(1)+"%",              score:sAsym, band:asymBand },
+  ];
+
+  // --- сводный индекс и тип ---
+  const w = [1.0, 1.25, 0.6, 0.9, 0.9, 0.8, 0.7, 0.6, 1.1];
+  const index = metrics.reduce((s, m, i) => s + m.score * w[i], 0) / w.reduce((a,b)=>a+b,0);
+
+  const tMurder = 0.55*sJaw + 0.25*sAsym + 0.20*sCheek;
+  const tThief  = 0.45*sFi  + 0.30*sEye + 0.25*sTilt;
+  const tSwind  = 0.40*sNose + 0.35*sLips + 0.25*sTilt;
+  const tVagab  = 0.55*sFore + 0.45*sAsym;
+
+  const TYPES = {
+    murder: { name:"НАСИЛЬСТВЕННЫЙ ТИПЪ",
+      desc:"Тяжёлая челюсть, скулы, асимметрия — по Ломброзо это «возвратъ къ первобытному хищнику». Современная наука называет это просто формой лица.",
+      quote:"«Преступникъ воспроизводитъ въ себѣ дикаго человѣка» — такъ думали. Мы воспроизводимъ это как анекдотъ." },
+    thief: { name:"ВОРОВСКОЙ ТИПЪ",
+      desc:"Вытянутое лицо, блуждающий взгляд, живые черты — Ломброзо приписывал этот набор «ловкости рук».",
+      quote:"«У вора лицо подвижное, глаза бегающіе» — писалъ онъ, не подозревая программистовъ." },
+    swind: { name:"МОШЕННИЧЕСКІЙ ТИПЪ",
+      desc:"Выразительный нос и губы, плутовской наклон щелей. В XIX веке за это давали срок, в XXI — стартап.",
+      quote:"«Мошенникъ обаятеленъ» — единственный вывод профессора, не утративший силы." },
+    vagab: { name:"БРОДЯЖІЙ ТИПЪ",
+      desc:"Низкий лоб и асимметрия, по Ломброзо, — знак человека, не склонного к осёдлой рефлексии.",
+      quote:"«Бродяга не любитъ труда» — говорилъ человек, написавший шесть томовъ." },
+  };
+
+  let type, idx = Math.round(index);
+  if (index < 28) {
+    type = { name:"ДОБРОПОРЯДОЧНЫЙ ОБЫВАТЕЛЬ",
+      desc:"Индекс атавизма низок. Ломброзо был бы разочарован, а вы, вероятно, нет.",
+      quote:"«Не всякій, у кого правильный носъ, — честенъ. Но вы постарайтесь.» — апокрифъ" };
+  } else {
+    const scores = { murder:tMurder, thief:tThief, swind:tSwind, vagab:tVagab };
+    const key = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+    type = TYPES[key];
+  }
+
+  return { metrics, index, type, pts: p, W, H };
+}
+
+/* ================================================================
+   РЕНДЕР РЕЗУЛЬТАТОВ
+================================================================ */
+function renderResults(report, bitmap) {
+  showStage("stage-results");
+
+  $("v-type").textContent = report.type.name;
+  $("v-quote").textContent = report.type.quote;
+  $("gauge-num").textContent = Math.round(report.index) + "%";
+  $("gauge-num").style.color = report.index > 60 ? "var(--accent)" : "var(--ink)";
+
+  const box = $("metrics");
+  box.innerHTML = "";
+  report.metrics.forEach((m, i) => {
+    const d = document.createElement("div");
+    d.className = "metric";
+    d.innerHTML = `
+      <div class="row1">
+        <span class="name"><span class="roman">${m.roman}</span>${m.name}</span>
+        <span class="num">${m.valueStr}</span>
+      </div>
+      <div class="bar"><div class="fill"></div></div>
+      <div class="note">${m.band[0]}. ${m.band[1]}</div>`;
+    box.appendChild(d);
+    setTimeout(() => d.querySelector(".fill").style.width = clamp(m.score, 3, 100) + "%", 80 + i * 90);
+  });
+
+  $("v-summary").textContent = report.type.desc +
+    ` Сводный атавистический индекс — ${Math.round(report.index)} из 100. Измерений проведено: ${report.metrics.length}. Точек на лице: 478.`;
+
+  drawPlanche(report, bitmap);
+}
+
+/* ================================================================
+   ПЛАНШЕТЪ — аннотированная картинка
+================================================================ */
+function drawPlanche(report, bitmap) {
+  const { pts, metrics } = report;
+  const canvas = $("planche");
+  const ctx = canvas.getContext("2d");
+
+  const MAXW = 1200;
+  const k = Math.min(1, MAXW / bitmap.width);
+  const W = Math.round(bitmap.width * k), H = Math.round(bitmap.height * k);
+  const PLATE = 74;                       // нижняя табличка
+  canvas.width = W; canvas.height = H + PLATE;
+
+  // фон + фото (лёгкая сепия)
+  ctx.fillStyle = "#efe4cf";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.filter = "grayscale(0.55) sepia(0.30) contrast(1.04) brightness(1.02)";
+  ctx.drawImage(bitmap, 0, 0, W, H);
+  ctx.restore();
+  // виньетка
+  const vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.35, W/2, H/2, Math.max(W,H)*0.75);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(43,33,24,0.38)");
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+
+  const ink = "rgba(43,33,24,0.92)";
+  const red = "rgba(122,31,31,0.9)";
+
+  // рамка двойная
+  ctx.strokeStyle = ink; ctx.lineWidth = 3;
+  ctx.strokeRect(8, 8, W - 16, H + PLATE - 16);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(14, 14, W - 28, H + PLATE - 28);
+  // уголки
+  ctx.lineWidth = 2;
+  [[14,14],[W-14,14],[14,H+PLATE-14],[W-14,H+PLATE-14]].forEach(([x,y],i) => {
+    const sx = i%2 ? -1 : 1, sy = i<2 ? 1 : -1;
+    ctx.beginPath();
+    ctx.moveTo(x + 18*sx, y); ctx.lineTo(x, y); ctx.lineTo(x, y + 18*sy);
+    ctx.stroke();
+  });
+
+  // контуры
+  const path = (ids, close) => {
+    ctx.beginPath();
+    ids.forEach((id, i) => i ? ctx.lineTo(pts[id].x, pts[id].y) : ctx.moveTo(pts[id].x, pts[id].y));
+    if (close) ctx.closePath();
+    ctx.stroke();
+  };
+  ctx.strokeStyle = "rgba(43,33,24,0.85)";
+  ctx.lineWidth = 1.8;
+  path(OVAL, true);
+  path(L_EYE, true); path(R_EYE, true);
+  path(L_BROW); path(R_BROW);
+  path(NOSE);
+  path(MOUTH, true);
+
+  // зрачковые перекрестия
+  ctx.setLineDash([4,3]);
+  ctx.strokeStyle = red;
+  [468, 473].forEach(id => {
+    ctx.beginPath(); ctx.arc(pts[id].x, pts[id].y, 9, 0, 7); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pts[id].x - 14, pts[id].y); ctx.lineTo(pts[id].x + 14, pts[id].y);
+    ctx.moveTo(pts[id].x, pts[id].y - 14); ctx.lineTo(pts[id].x, pts[id].y + 14);
+    ctx.stroke();
+  });
+  // осевая линия
+  ctx.beginPath();
+  ctx.moveTo(pts[10].x, pts[10].y - 24);
+  ctx.lineTo(pts[152].x, pts[152].y + 24);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // выноски I…IX
+  const anchors = {
+    I:  [pts[10].x, pts[10].y],
+    II: [pts[397].x, pts[397].y],
+    III:[pts[454].x, pts[454].y],
+    IV: [pts[133].x, pts[133].y],
+    V:  [pts[263].x, pts[263].y],
+    VI: [pts[2].x, pts[2].y],
+    VII:[pts[17].x, pts[17].y],
+    VIII:[pts[10].x, (pts[10].y + pts[168].y)/2],
+    IX: [pts[172].x, pts[172].y],
+  };
+  const offsets = {
+    I:  [0.5, 0.06], II: [0.94, 0.72], III: [0.06, 0.42], IV: [0.10, 0.30],
+    V:  [0.90, 0.30], VI: [0.5, 0.60], VII: [0.5, 0.78], VIII: [0.06, 0.12], IX: [0.94, 0.88],
+  };
+  ctx.font = "700 15px 'Playfair Display', serif";
+  for (const m of metrics) {
+    const [ax, ay] = anchors[m.roman];
+    const [lx, ly] = offsets[m.roman];
+    let tx = W * lx, ty = H * ly;
+    if (tx < 40) tx = 40; if (tx > W - 40) tx = W - 40;
+    if (ty < 40) ty = 40; if (ty > H - 40) ty = H - 40;
+    // линия-выноска
+    ctx.strokeStyle = "rgba(43,33,24,0.6)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(ax, ay); ctx.stroke();
+    // кружок с цифрой
+    ctx.fillStyle = "#efe4cf";
+    ctx.beginPath(); ctx.arc(tx, ty, 13, 0, 7); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(m.roman, tx, ty + 1);
+  }
+
+  // размерная скоба по скулам
+  const yCh = (pts[234].y + pts[454].y) / 2;
+  ctx.strokeStyle = red; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pts[234].x - 10, yCh); ctx.lineTo(pts[454].x + 10, yCh);
+  ctx.moveTo(pts[234].x - 10, yCh - 6); ctx.lineTo(pts[234].x - 10, yCh + 6);
+  ctx.moveTo(pts[454].x + 10, yCh - 6); ctx.lineTo(pts[454].x + 10, yCh + 6);
+  ctx.stroke();
+
+  // штамп
+  ctx.save();
+  const sx = W - 92, sy = 92;
+  ctx.translate(sx, sy); ctx.rotate(-0.22);
+  ctx.globalAlpha = 0.8;
+  ctx.strokeStyle = "rgba(150,30,30,0.9)"; ctx.fillStyle = "rgba(150,30,30,0.9)";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.stroke();
+  // текст по дуге
+  const arcText = (text, r, a0, a1, size) => {
+    ctx.font = `700 ${size}px 'Playfair Display', serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const n = text.length;
+    [...text].forEach((ch, i) => {
+      const a = a0 + (a1 - a0) * (i / (n - 1 || 1));
+      ctx.save();
+      ctx.translate(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+  };
+  arcText("ПРОФ. ЛОМБРОЗО", 52, Math.PI * 1.15, Math.PI * 1.85, 12.5);
+  arcText("ОСМОТРѢНО", 52, Math.PI * 0.15, Math.PI * 0.85, 10.5);
+  ctx.font = "900 30px 'Playfair Display', serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(Math.round(report.index), 0, -2);
+  ctx.font = "700 11px 'Playfair Display', serif";
+  ctx.fillText("ИНДЕКСЪ", 0, 22);
+  ctx.restore();
+
+  // нижняя табличка
+  ctx.fillStyle = "#2b2118";
+  ctx.fillRect(15, H + 15, W - 30, PLATE - 30);
+  ctx.strokeStyle = "#9c7c3c"; ctx.lineWidth = 1;
+  ctx.strokeRect(21, H + 21, W - 42, PLATE - 42);
+  ctx.fillStyle = "#e8dcc0";
+  ctx.font = "700 13px 'IM Fell English', serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("КАБИНЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ", 36, H + 15 + PLATE/2 - 9);
+  ctx.font = "italic 11px 'IM Fell English', serif";
+  ctx.fillStyle = "#b8a67f";
+  ctx.fillText("atavismo · антропометрія по 478 точкамъ", 36, H + 15 + PLATE/2 + 10);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#e8dcc0";
+  ctx.font = "700 13px 'IM Fell English', serif";
+  const plateNo = String(Math.floor(100 + Math.random() * 900));
+  ctx.fillText("ПЛАНШЕТЪ № " + plateNo, W - 36, H + 15 + PLATE/2 - 9);
+  ctx.font = "italic 11px 'IM Fell English', serif";
+  ctx.fillStyle = "#b8a67f";
+  ctx.fillText(new Date().toLocaleDateString("ru-RU"), W - 36, H + 15 + PLATE/2 + 10);
+}
+
+/* ================================================================
+   КНОПКИ РЕЗУЛЬТАТА
+================================================================ */
+$("btn-download").addEventListener("click", () => {
+  $("planche").toBlob(b => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "lombroso_planche.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  });
+});
+$("btn-restart").addEventListener("click", () => {
+  fileInput.value = "";
+  showStage("stage-upload");
+});
+
+/* ================================================================
+   АВТОТЕСТ (?autotest=file.jpg)
+================================================================ */
+{
+  const params = new URLSearchParams(location.search);
+  const auto = params.get("autotest");
+  if (auto) {
+    fetch(auto)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); })
+      .then(b => {
+        const img = new Image();
+        img.onload = () => analyzeBitmap(img);
+        img.onerror = () => { $("debug-out").textContent = JSON.stringify({ok:false, error:"img load"}); $("debug-out").style.display="block"; };
+        img.src = URL.createObjectURL(b);
+      })
+      .catch(e => {
+        $("debug-out").textContent = JSON.stringify({ ok: false, error: e.message });
+        $("debug-out").style.display = "block";
+      });
+  }
+}
+</script>
+</body>
+</html>
