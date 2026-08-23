@@ -1,4 +1,16 @@
+# служебные файлы ОС
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# тестовые снимки (не входят в дело)
 _test*.jpg
 _cand*.jpg
+
+# python-хвосты devserver
+__pycache__/
+*.pyc
+
+# редакторы
+.vscode/
+.idea/

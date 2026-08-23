@@ -17,7 +17,7 @@ export function renderResults(report, bitmap) {
 
   $("planche-cap").textContent =
     bi({ old: "на планшетѣ: ", ru: "на планшете: " }) +
-    (state.subjectName || t("cap_subject")) + " · " + t("cap_done");
+    (state.subjectName ? bi(state.subjectName) : t("cap_subject")) + " · " + t("cap_done");
 
   const box = $("metrics");
   box.innerHTML = "";
