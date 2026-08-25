@@ -3,9 +3,10 @@
    Аннотация в духе классических антропометрических атласов:
    размерные скобы привязаны к измеряемому отрезку (горизонтальные —
    к ширинам, вертикальные — к высотам), никаких диагональных выносок.
+   Скобы ключуются по id метрики; римские номера берутся из протокола.
 ================================================================ */
 import { $ } from "./utils.js";
-import { t } from "./i18n.js";
+import { t, bi } from "./i18n.js";
 import { OVAL, L_EYE, R_EYE, L_BROW, R_BROW, NOSE, MOUTH } from "./landmarks.js";
 
 export function drawPlanche(report, bitmap) {
@@ -81,7 +82,7 @@ export function drawPlanche(report, bitmap) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  /* ---------------- размерные скобы I…IX ---------------- */
+  /* ---------------- размерные скобы ---------------- */
 
   // ориентиры и масштаб
   const bizyg = Math.abs(pts[454].x - pts[234].x);          // ширина лица
@@ -117,27 +118,30 @@ export function drawPlanche(report, bitmap) {
     return { x, y: (pts[a].y + pts[b].y) / 2 };
   };
 
+  const has = id => metrics.some(m => m.id === id);
   const spots = {};
 
   // I — высота лица (10→152), вертикальная скоба слева от овала
-  spots.I = dimV(10, 152, -(axisX - Math.min(pts[234].x, pts[127].x)) - bizyg * 0.16);
+  if (has("fi")) spots.fi = dimV(10, 152, -(axisX - Math.min(pts[234].x, pts[127].x)) - bizyg * 0.16);
   // II — ширина челюсти (172↔397), под челюстью
-  spots.II = dimH(172, 397, bizyg * 0.09);
+  if (has("jaw")) spots.jaw = dimH(172, 397, bizyg * 0.09);
   // III — скулы (234↔454), красная приборная скоба по их линии
-  const yCh = (pts[234].y + pts[454].y) / 2;
-  ctx.strokeStyle = red;
-  ctx.beginPath();
-  ctx.moveTo(pts[234].x - 10, yCh); ctx.lineTo(pts[454].x + 10, yCh);
-  ctx.moveTo(pts[234].x - 10, yCh - 6); ctx.lineTo(pts[234].x - 10, yCh + 6);
-  ctx.moveTo(pts[454].x + 10, yCh - 6); ctx.lineTo(pts[454].x + 10, yCh + 6);
-  ctx.stroke();
-  ctx.strokeStyle = ink;
-  spots.III = { x: clampX(Math.min(pts[234].x, pts[454].x) - bizyg * 0.06), y: yCh };
+  if (has("cheek")) {
+    const yCh = (pts[234].y + pts[454].y) / 2;
+    ctx.strokeStyle = red;
+    ctx.beginPath();
+    ctx.moveTo(pts[234].x - 10, yCh); ctx.lineTo(pts[454].x + 10, yCh);
+    ctx.moveTo(pts[234].x - 10, yCh - 6); ctx.lineTo(pts[234].x - 10, yCh + 6);
+    ctx.moveTo(pts[454].x + 10, yCh - 6); ctx.lineTo(pts[454].x + 10, yCh + 6);
+    ctx.stroke();
+    ctx.strokeStyle = ink;
+    spots.cheek = { x: clampX(Math.min(pts[234].x, pts[454].x) - bizyg * 0.06), y: yCh };
+  }
   // IV — ширина левой глазной щели (33↔133), над глазом
-  spots.IV = dimH(33, 133, -bizyg * 0.075);
+  if (has("eye")) spots.eye = dimH(33, 133, -bizyg * 0.075);
   // V — наклон глазных щелей: красная ось внешних углов (33→263)
   //     + серый пунктир горизонта для сравнения
-  {
+  if (has("tilt")) {
     const dx = pts[263].x - pts[33].x, dy = pts[263].y - pts[33].y;
     const ext = 0.12;
     ctx.strokeStyle = red; ctx.lineWidth = 1.4;
@@ -154,29 +158,80 @@ export function drawPlanche(report, bitmap) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.strokeStyle = ink;
-    spots.V = { x: clampX(pts[263].x + dx * ext + 18), y: clampY(midY) };
+    spots.tilt = { x: clampX(pts[263].x + dx * ext + 18), y: clampY(midY) };
   }
   // VI — ширина носа (129↔358), под основанием
-  spots.VI = dimH(129, 358, bizyg * 0.05);
+  if (has("nose")) spots.nose = dimH(129, 358, bizyg * 0.05);
   // VII — высота губ (0↔17), вертикальная скоба справа от рта
-  spots.VII = dimV(0, 17, mouthW * 0.30 + 8);
+  if (has("lips")) spots.lips = dimV(0, 17, mouthW * 0.30 + 8);
   // VIII — высота лба (10→168), между осью и контуром слева
-  spots.VIII = dimV(10, 168, -bizyg * 0.34);
+  if (has("fore")) spots.fore = dimV(10, 168, -bizyg * 0.34);
   // IX — асимметрия: подпись у нижней части осевой линии
-  spots.IX = { x: clampX(axisX + bizyg * 0.16), y: clampY(pts[152].y - bizyg * 0.08) };
+  if (has("asym")) spots.asym = { x: clampX(axisX + bizyg * 0.16), y: clampY(pts[152].y - bizyg * 0.08) };
+  // X — синофриз (107↔336), скоба над бровями
+  if (has("brow")) spots.brow = dimH(107, 336, -bizyg * 0.085);
+  // XI — кривизна носовой оси: красная ось носа (168→4, продлённая) против осевой
+  if (has("noseax")) {
+    const dx = pts[4].x - pts[168].x, dy = pts[4].y - pts[168].y;
+    const ext = 0.45;
+    ctx.setLineDash([5,3]);
+    ctx.strokeStyle = red; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pts[168].x - dx * ext, pts[168].y - dy * ext);
+    ctx.lineTo(pts[4].x + dx * ext, pts[4].y + dy * ext);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = ink;
+    spots.noseax = { x: clampX(pts[4].x + dx * ext + 14), y: clampY(pts[4].y + dy * ext) };
+  }
+  // XII — подбородок: красный маркер на точке 175, кружок ниже челюсти
+  if (has("chin")) {
+    ctx.strokeStyle = red; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(pts[175].x, pts[175].y, 7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = ink;
+    spots.chin = { x: clampX(pts[175].x + bizyg * 0.22), y: clampY(pts[175].y + bizyg * 0.07) };
+  }
+  // XIII — надбровныя дуги: красный маркер на глабелле (9), кружок слева
+  if (has("ridge")) {
+    ctx.strokeStyle = red; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(pts[9].x, pts[9].y, 7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = ink;
+    spots.ridge = { x: clampX(axisX - bizyg * 0.30), y: clampY(pts[105].y - bizyg * 0.02) };
+  }
 
   // кружки с номерами метрик
   ctx.font = "700 15px 'Playfair Display', serif";
+  const RED_IDS = new Set(["cheek", "tilt", "noseax", "chin", "ridge"]);
   for (const m of metrics) {
-    const s = spots[m.roman];
+    const s = spots[m.id];
     if (!s) continue;
     ctx.fillStyle = "#efe4cf";
     ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, 7); ctx.fill();
-    ctx.strokeStyle = m.roman === "III" || m.roman === "V" ? red : ink;
+    ctx.strokeStyle = RED_IDS.has(m.id) ? red : ink;
     ctx.lineWidth = 1.6; ctx.stroke();
     ctx.fillStyle = ink;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(m.roman, s.x, s.y + 1);
+  }
+
+  /* ---------------- образцы цвета (очи/волосы) ---------------- */
+  if (report.colors) {
+    const swatches = [
+      { c: report.colors.eyeSwatch,  lab: t("col_eyes") },
+      { c: report.colors.hairSwatch, lab: t("col_hair") },
+    ];
+    ctx.font = "700 11px 'Playfair Display', serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    swatches.forEach((s, i) => {
+      const cx = 46 + i * 52, cy = 48;
+      ctx.fillStyle = "#efe4cf";
+      ctx.beginPath(); ctx.arc(cx, cy, 17, 0, 7); ctx.fill();
+      ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, 7); ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.fillText(s.lab.toUpperCase(), cx, cy + 27);
+    });
   }
 
   /* ---------------- штамп ---------------- */
@@ -212,6 +267,9 @@ export function drawPlanche(report, bitmap) {
   ctx.fillText(t("stamp_idx"), 0, 22);
   ctx.restore();
 
+  /* ---------------- роза типовъ въ углу (мини) ---------------- */
+  if (report.typo) drawMiniRose(ctx, report.typo.shares, W - 78, H + PLATE - 96);
+
   // нижняя табличка
   ctx.fillStyle = "#2b2118";
   ctx.fillRect(15, H + 15, W - 30, PLATE - 30);
@@ -232,4 +290,30 @@ export function drawPlanche(report, bitmap) {
   ctx.font = "italic 11px 'IM Fell English', serif";
   ctx.fillStyle = "#b8a67f";
   ctx.fillText(new Date().toLocaleDateString("ru-RU"), W - 36, H + 15 + PLATE/2 + 10);
+}
+
+/* Миниатюрная роза для планшета: контурная, без подписей — детальная живёт в результатах. */
+function drawMiniRose(ctx, shares, cx, cy) {
+  const R = 34;
+  const entries = Object.entries(shares);
+  const maxShare = Math.max(...entries.map(e => e[1]));
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "rgba(122,31,31,0.75)";
+  ctx.fillStyle = "rgba(122,31,31,0.16)";
+  ctx.lineWidth = 1.1;
+  const aStep = Math.PI * 2 / entries.length;
+  let a = -Math.PI / 2;
+  for (const [, v] of entries) {
+    const r = R * Math.sqrt(v / maxShare);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, a, a + aStep);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    a += aStep;
+  }
+  // внешнее кольцо
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+  ctx.restore();
 }

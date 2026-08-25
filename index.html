@@ -79,6 +79,35 @@
             <div class="gauge-lab" data-i18n="gauge">атавистическій индексъ</div>
           </div>
           <div id="metrics"></div>
+
+          <div class="extras" id="extras" style="display:none">
+            <div class="extras-title" data-i18n="col_title">Признаки внешності</div>
+            <div class="feat-row">
+              <span class="flab" data-i18n="col_eyes">очи</span>
+              <span class="swatch" id="sw-eye"></span>
+              <span class="fval" id="v-eye">—</span>
+            </div>
+            <div class="feat-row">
+              <span class="flab" data-i18n="col_hair">волосы</span>
+              <span class="swatch" id="sw-hair"></span>
+              <span class="fval" id="v-hair">—</span>
+            </div>
+          </div>
+
+          <div class="constitution" id="constitution" style="display:none">
+            <div class="const-label" data-i18n="const_label">Конституція (по Кречмеру)</div>
+            <div class="const-name" id="v-const-name">—</div>
+            <div class="const-desc" id="v-const-desc"></div>
+          </div>
+
+          <div class="rose-block">
+            <div class="rose-label" id="rose-label" data-i18n="rose_label">Роза типовъ</div>
+            <div class="rose-flex">
+              <canvas id="rose"></canvas>
+              <ul id="typo-list"></ul>
+            </div>
+          </div>
+
           <div class="verdict-box">
             <h3 data-i18n="conclusion">Заключеніе комиссіи</h3>
             <p id="v-summary"></p>

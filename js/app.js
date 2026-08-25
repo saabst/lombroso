@@ -8,6 +8,7 @@ import { analyzeBitmap } from "./analyze.js";
 import { renderResults } from "./results.js";
 import "./camera.js";
 import "./gallery.js";
+import "./validate.js";
 
 /* ---------------- загрузка файла ---------------- */
 const drop = $("drop"), fileInput = $("file-input");

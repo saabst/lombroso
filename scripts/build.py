@@ -16,8 +16,9 @@ OUT = ROOT / "lombroso.html"          # автономная сборка в к�
 
 # порядок склейки = порядок зависимостей
 MODULES = [
-    "i18n", "utils", "state", "landmarks", "measure",
-    "planche", "results", "analyze", "camera", "gallery", "app",
+    "i18n", "utils", "state", "landmarks", "measure", "color",
+    "typology", "planche", "results", "analyze", "camera", "gallery",
+    "validate", "app",
 ]
 
 

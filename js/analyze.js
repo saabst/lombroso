@@ -7,6 +7,8 @@ import { FaceLandmarker, FilesetResolver } from
 import { t, bi, NAMES, TYPES } from "./i18n.js";
 import { $, showStage, showUploadError } from "./utils.js";
 import { measure } from "./measure.js";
+import { colorimetry } from "./color.js";
+import { buildTypology, buildConstitution } from "./typology.js";
 import { renderResults } from "./results.js";
 import { state } from "./state.js";
 
@@ -29,13 +31,42 @@ async function initModel() {
   });
 }
 
+/** Детекция одного лица: ландмарки в пикселах ({x,y,z}), z — в масштабе ширины кадра.
+ *  Бросает noFace-ошибку, если лица нет. */
+export async function detectFace(src) {
+  let bitmap = await createImageBitmap(src, { imageOrientation: "from-image" });
+  const MAX = 1024;
+  let w = bitmap.width, h = bitmap.height;
+  if (Math.max(w, h) > MAX) {
+    const k = MAX / Math.max(w, h);
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
+    bitmap.close?.();
+    bitmap = await createImageBitmap(c);
+    w = c.width; h = c.height;
+  }
+  await initModel();
+  const res = landmarker.detect(bitmap);
+  if (!res.faceLandmarks || !res.faceLandmarks.length) {
+    const e = new Error(t("err_no_face"));
+    e.noFace = true;
+    throw e;
+  }
+  return {
+    pts: res.faceLandmarks[0].map(l => ({ x: l.x * w, y: l.y * h, z: l.z * w })),
+    w, h,
+    bitmap,
+  };
+}
+
 export async function analyzeBitmap(src) {
   showStage("stage-analyze");
   // превью на столе у профессора
   $("ana-photo").src = (src instanceof HTMLCanvasElement)
     ? src.toDataURL("image/jpeg", .9) : src.src;
 
-  const ANA_KEYS = ["step_1","step_2","step_3","step_4","step_5"];
+  const ANA_KEYS = ["step_1", "step_2", "step_3", "step_4", "step_5"];
   let step = 0;
   $("ana-status").textContent = t(ANA_KEYS[0]);
   anaTimer = setInterval(() => {
@@ -44,34 +75,18 @@ export async function analyzeBitmap(src) {
   }, 900);
 
   try {
-    let bitmap = await createImageBitmap(src, { imageOrientation: "from-image" });
-    // уменьшаем большие фото — модели хватает
-    const MAX = 1024;
-    let w = bitmap.width, h = bitmap.height;
-    if (Math.max(w, h) > MAX) {
-      const k = MAX / Math.max(w, h);
-      const c = document.createElement("canvas");
-      c.width = Math.round(w * k); c.height = Math.round(h * k);
-      c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
-      bitmap.close?.();
-      bitmap = await createImageBitmap(c);
-      w = c.width; h = c.height;
-    }
+    const det = await detectFace(src);
+    const report = measure(det.pts, det.w, det.h);
 
-    await initModel();
-    const res = landmarker.detect(bitmap);
-    if (!res.faceLandmarks || !res.faceLandmarks.length) {
-      const e = new Error(t("err_no_face"));
-      e.noFace = true;
-      throw e;
-    }
+    // колориметрія + типологія + конституція
+    try { report.colors = colorimetry(det.bitmap, det.pts); }
+    catch (e) { console.warn("colorimetry failed:", e); }
+    report.typo = buildTypology(report);
+    report.constitution = buildConstitution(report);
 
-    const pts = res.faceLandmarks[0].map(l => ({ x: l.x * w, y: l.y * h }));
-    const report = measure(pts, w, h);
-    report.type = TYPES[report.typeKey];
-
-    state.lastBitmap = bitmap;
-    renderResults(report, bitmap);
+    report.type = TYPES_PROXY(report.typo.key);
+    state.lastBitmap = det.bitmap;
+    renderResults(report, det.bitmap);
     if (new URLSearchParams(location.search).has("autotest")) dumpDebug(report);
   } catch (e) {
     clearInterval(anaTimer);
@@ -92,18 +107,19 @@ export async function analyzeBitmap(src) {
   clearInterval(anaTimer);
 }
 
+// вердикт берётся из i18n TYPES по ключу типологии
+function TYPES_PROXY(key) { return TYPES[key]; }
+
 function dumpDebug(report) {
   const out = {
     ok: true,
     index: Math.round(report.index),
     type: bi(report.type.name),
-    raw: {
-      lipH: parseFloat(report.metrics.find(m => m.id === "lips").valueStr),
-      fi:   parseFloat(report.metrics.find(m => m.id === "fi").valueStr),
-      jaw:  parseFloat(report.metrics.find(m => m.id === "jaw").valueStr),
-      tilt: report.metrics.find(m => m.id === "tilt").valueStr,
-    },
-    metrics: report.metrics.map(m => ({ roman: m.roman, name: bi(NAMES[m.id]), value: m.valueStr, score: Math.round(m.score) }))
+    typoShares: Object.fromEntries(Object.entries(report.typo.shares).map(([k, v]) => [k, Math.round(v)])),
+    constitution: report.constitution?.key,
+    colors: report.colors ? { eye: report.colors.eyeKey, hair: report.colors.hairKey } : null,
+    raw: Object.fromEntries(Object.entries(report.raw).map(([k, v]) => [k, +v.toFixed(3)])),
+    metrics: report.metrics.map(m => ({ roman: m.roman, id: m.id, name: bi(NAMES[m.id]), value: m.valueStr, score: Math.round(m.score) }))
   };
   const el = $("debug-out");
   el.textContent = JSON.stringify(out);
