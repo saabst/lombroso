@@ -267,10 +267,7 @@ export function drawPlanche(report, bitmap) {
   ctx.fillText(t("stamp_idx"), 0, 22);
   ctx.restore();
 
-  /* ---------------- роза типовъ въ углу (мини) ---------------- */
-  if (report.typo) drawMiniRose(ctx, report.typo.shares, W - 78, H + PLATE - 96);
-
-  // нижняя табличка
+  /* ---------------- штамп ---------------- */
   ctx.fillStyle = "#2b2118";
   ctx.fillRect(15, H + 15, W - 30, PLATE - 30);
   ctx.strokeStyle = "#9c7c3c"; ctx.lineWidth = 1;
@@ -290,30 +287,4 @@ export function drawPlanche(report, bitmap) {
   ctx.font = "italic 11px 'IM Fell English', serif";
   ctx.fillStyle = "#b8a67f";
   ctx.fillText(new Date().toLocaleDateString("ru-RU"), W - 36, H + 15 + PLATE/2 + 10);
-}
-
-/* Миниатюрная роза для планшета: контурная, без подписей — детальная живёт в результатах. */
-function drawMiniRose(ctx, shares, cx, cy) {
-  const R = 34;
-  const entries = Object.entries(shares);
-  const maxShare = Math.max(...entries.map(e => e[1]));
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.strokeStyle = "rgba(122,31,31,0.75)";
-  ctx.fillStyle = "rgba(122,31,31,0.16)";
-  ctx.lineWidth = 1.1;
-  const aStep = Math.PI * 2 / entries.length;
-  let a = -Math.PI / 2;
-  for (const [, v] of entries) {
-    const r = R * Math.sqrt(v / maxShare);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, r, a, a + aStep);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    a += aStep;
-  }
-  // внешнее кольцо
-  ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
-  ctx.restore();
 }

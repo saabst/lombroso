@@ -159,43 +159,46 @@ footer > div { margin-bottom: 10px; font-size: 14px; }
 
 #debug-out { display: none; }
 
-/* ---------- признаки внешності / конституція / роза типовъ ---------- */
-.extras { margin-top: 18px; border: 1px solid rgba(90,74,56,.35);
-  padding: 12px 16px; background: rgba(156,124,60,.06); }
-.extras-title, .const-label, .rose-label { font-size: 12.5px; letter-spacing: 1.5px;
-  text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px;
+/* ---------- бланкъ «Особенности портрета» ---------- */
+.sheet { margin-top: 18px; border: 1px solid rgba(90,74,56,.45); outline: 1px solid rgba(90,74,56,.2);
+  outline-offset: 3px; padding: 14px 18px 16px; background: rgba(156,124,60,.05); }
+.sheet-title { font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--ink-soft); text-align: center; margin-bottom: 10px;
   font-family: "Playfair Display", serif; font-weight: 700; }
-.feat-row { display: flex; align-items: center; gap: 10px; padding: 4px 0;
-  font-family: "IM Fell English", serif; font-size: 15.5px; }
-.feat-row .flab { min-width: 74px; color: var(--ink-soft); font-style: italic; }
-.feat-row .swatch { width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid rgba(43,33,24,.6); box-shadow: inset 0 0 3px rgba(0,0,0,.25);
-  flex: none; background: #ccc; }
-.feat-row .fval { font-weight: 700; }
 
-.constitution { margin-top: 14px; border-left: 3px solid var(--gold);
-  padding: 8px 14px; background: rgba(156,124,60,.08); }
-.constitution .const-name { font-family: "IM Fell English", serif;
-  font-size: 19px; font-weight: 700; color: var(--accent); }
-.constitution .const-desc { font-family: "IM Fell English", serif;
-  font-size: 13.5px; color: var(--ink-soft); font-style: italic; margin-top: 2px; }
+.grille { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center;
+  padding: 8px 0 12px; border-bottom: 1px solid rgba(90,74,56,.35); margin-bottom: 10px; }
+.g-cell { display: flex; align-items: center; gap: 8px;
+  font-family: "IM Fell English", serif; font-size: 15px; }
+.g-lab { color: var(--ink-soft); font-style: italic; }
+.swatch { width: 17px; height: 17px; border-radius: 50%;
+  border: 1.5px solid rgba(43,33,24,.55); box-shadow: inset 0 0 3px rgba(0,0,0,.25);
+  background: #ccc; flex: none; }
+.g-val { font-weight: 700; }
+.g-wide { min-width: 70px; }
 
-.rose-block { margin-top: 18px; border: 1px solid rgba(90,74,56,.35); padding: 12px 16px; }
-.rose-flex { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-#rose { flex: none; }
-#typo-list { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 200px; }
-#typo-list li { display: grid; grid-template-columns: auto 1fr auto;
-  align-items: center; gap: 8px; padding: 4px 0;
-  font-family: "IM Fell English", serif; font-size: 13.5px; }
-#typo-list .tl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 150px; color: var(--ink-soft); }
-#typo-list li:first-child .tl-name { color: var(--accent); font-weight: 700; }
-#typo-list .tl-bar { height: 7px; background: #d8c9a6; position: relative;
-  box-shadow: inset 0 0 0 1px rgba(90,74,56,.35); }
-#typo-list .tl-bar span { position: absolute; inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #9c7c3c, var(--accent)); transition: width .8s ease; }
-#typo-list .tl-pct { min-width: 40px; text-align: right; font-weight: 700; }
+.z { margin-top: 14px; }
+.z:first-child { margin-top: 4px; }
+.z-title { font-family: "IM Fell English", serif; font-style: italic; font-size: 13.5px;
+  color: var(--gold); letter-spacing: 1px; margin-bottom: 2px; }
+.z-row { padding: 5px 0 0; }
+.r-main { display: flex; align-items: baseline; gap: 8px; }
+.r-name { font-weight: 700; font-size: 14.5px; }
+.r-name .roman { display: inline-block; min-width: 26px; color: var(--gold); font-weight: 900; }
+.r-leader { flex: 1; border-bottom: 1.5px dotted rgba(90,74,56,.55);
+  transform: translateY(-3px); min-width: 20px; }
+.r-val { font-family: "IM Fell English", serif; color: var(--accent);
+  white-space: nowrap; font-size: 15px; }
+.r-mark { width: 18px; text-align: center; font-size: 15px; flex: none; }
+.r-mark.hi  { color: var(--accent); }
+.r-mark.mid { color: #9c7c3c; }
+.r-mark.lo  { color: rgba(90,74,56,.45); }
+.r-note { font-family: "IM Fell English", serif; font-size: 12.5px; font-style: italic;
+  color: var(--ink-soft); margin: 1px 0 0 34px; line-height: 1.35; }
+
+.verdict-box .drivers { font-family: "IM Fell English", serif; font-size: 15.5px;
+  color: var(--accent); font-weight: 700; margin-bottom: 8px; }
 
 @media (max-width: 700px) {
-  .rose-flex { justify-content: center; }
+  .grille { flex-direction: column; align-items: flex-start; gap: 8px; }
 }

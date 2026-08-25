@@ -71,8 +71,31 @@ export function buildTypology(report) {
   const shares = {};
   for (const k of keys) shares[k] = ex[k] / sum * 100;
 
-  const top = keys.sort((a, b) => shares[b] - shares[a]);
-  return { shares, order: top, key: top[0] };
+  const order = keys.sort((a, b) => shares[b] - shares[a]);
+  const key = order[0];
+
+  // основаніе вердикта: топ-вклады сигналов победившей категории
+  const W = {
+    nato:       { jawH: 1.15, cheekH: 0.90, asymMd: 0.95, browSyn: 0.55, chinPr: 0.65, devHi: 0.45, fiHi: 0.35 },
+    pazzo:      { asymHi: 1.35, foreLo: 0.85, devHi: 0.70, ridgeHi: 0.55, eyeAnom: 0.50 },
+    passione:   { lipsFull: 1.05, tiltUp: 0.85, cheekSoft: 0.30 },
+    occasio:    { lowAtav: 1.20, calmBuild: 0.35 },
+    criminaloid:{ mildMany: 0.90, mildMean: 0.75 },
+    saint:      { lowAtav: 1.45 },
+  };
+  const SIG = { jawH, cheekH, asymMd, asymHi, browSyn, chinPr, devHi, fiHi,
+                ridgeHi, foreLo, eyeAnom, lipsFull, tiltUp,
+                cheekSoft: ramp(r.cheek, 80, 90),
+                lowAtav: Math.pow(Math.max(0, 0.38 - idxN), 0.7) / 0.7,
+                mildMany: Object.values(report.scores).filter(v => v > 25 && v < 60).length / Object.keys(report.scores).length,
+                mildMean: mean(Object.values(report.scores).map(v => v / 100)),
+                calmBuild: 1 - asymMd };
+  const drivers = Object.entries(W[key])
+    .map(([sig, w]) => ({ sig, w: +(w * (SIG[sig] ?? 0)).toFixed(3) }))
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 3);
+
+  return { shares, order, key, drivers };
 }
 
 function mean(a) { return a.reduce((x, y) => x + y, 0) / a.length; }

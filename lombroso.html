@@ -168,45 +168,48 @@ footer > div { margin-bottom: 10px; font-size: 14px; }
 
 #debug-out { display: none; }
 
-/* ---------- признаки внешності / конституція / роза типовъ ---------- */
-.extras { margin-top: 18px; border: 1px solid rgba(90,74,56,.35);
-  padding: 12px 16px; background: rgba(156,124,60,.06); }
-.extras-title, .const-label, .rose-label { font-size: 12.5px; letter-spacing: 1.5px;
-  text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px;
+/* ---------- бланкъ «Особенности портрета» ---------- */
+.sheet { margin-top: 18px; border: 1px solid rgba(90,74,56,.45); outline: 1px solid rgba(90,74,56,.2);
+  outline-offset: 3px; padding: 14px 18px 16px; background: rgba(156,124,60,.05); }
+.sheet-title { font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--ink-soft); text-align: center; margin-bottom: 10px;
   font-family: "Playfair Display", serif; font-weight: 700; }
-.feat-row { display: flex; align-items: center; gap: 10px; padding: 4px 0;
-  font-family: "IM Fell English", serif; font-size: 15.5px; }
-.feat-row .flab { min-width: 74px; color: var(--ink-soft); font-style: italic; }
-.feat-row .swatch { width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid rgba(43,33,24,.6); box-shadow: inset 0 0 3px rgba(0,0,0,.25);
-  flex: none; background: #ccc; }
-.feat-row .fval { font-weight: 700; }
 
-.constitution { margin-top: 14px; border-left: 3px solid var(--gold);
-  padding: 8px 14px; background: rgba(156,124,60,.08); }
-.constitution .const-name { font-family: "IM Fell English", serif;
-  font-size: 19px; font-weight: 700; color: var(--accent); }
-.constitution .const-desc { font-family: "IM Fell English", serif;
-  font-size: 13.5px; color: var(--ink-soft); font-style: italic; margin-top: 2px; }
+.grille { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center;
+  padding: 8px 0 12px; border-bottom: 1px solid rgba(90,74,56,.35); margin-bottom: 10px; }
+.g-cell { display: flex; align-items: center; gap: 8px;
+  font-family: "IM Fell English", serif; font-size: 15px; }
+.g-lab { color: var(--ink-soft); font-style: italic; }
+.swatch { width: 17px; height: 17px; border-radius: 50%;
+  border: 1.5px solid rgba(43,33,24,.55); box-shadow: inset 0 0 3px rgba(0,0,0,.25);
+  background: #ccc; flex: none; }
+.g-val { font-weight: 700; }
+.g-wide { min-width: 70px; }
 
-.rose-block { margin-top: 18px; border: 1px solid rgba(90,74,56,.35); padding: 12px 16px; }
-.rose-flex { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-#rose { flex: none; }
-#typo-list { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 200px; }
-#typo-list li { display: grid; grid-template-columns: auto 1fr auto;
-  align-items: center; gap: 8px; padding: 4px 0;
-  font-family: "IM Fell English", serif; font-size: 13.5px; }
-#typo-list .tl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 150px; color: var(--ink-soft); }
-#typo-list li:first-child .tl-name { color: var(--accent); font-weight: 700; }
-#typo-list .tl-bar { height: 7px; background: #d8c9a6; position: relative;
-  box-shadow: inset 0 0 0 1px rgba(90,74,56,.35); }
-#typo-list .tl-bar span { position: absolute; inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #9c7c3c, var(--accent)); transition: width .8s ease; }
-#typo-list .tl-pct { min-width: 40px; text-align: right; font-weight: 700; }
+.z { margin-top: 14px; }
+.z:first-child { margin-top: 4px; }
+.z-title { font-family: "IM Fell English", serif; font-style: italic; font-size: 13.5px;
+  color: var(--gold); letter-spacing: 1px; margin-bottom: 2px; }
+.z-row { padding: 5px 0 0; }
+.r-main { display: flex; align-items: baseline; gap: 8px; }
+.r-name { font-weight: 700; font-size: 14.5px; }
+.r-name .roman { display: inline-block; min-width: 26px; color: var(--gold); font-weight: 900; }
+.r-leader { flex: 1; border-bottom: 1.5px dotted rgba(90,74,56,.55);
+  transform: translateY(-3px); min-width: 20px; }
+.r-val { font-family: "IM Fell English", serif; color: var(--accent);
+  white-space: nowrap; font-size: 15px; }
+.r-mark { width: 18px; text-align: center; font-size: 15px; flex: none; }
+.r-mark.hi  { color: var(--accent); }
+.r-mark.mid { color: #9c7c3c; }
+.r-mark.lo  { color: rgba(90,74,56,.45); }
+.r-note { font-family: "IM Fell English", serif; font-size: 12.5px; font-style: italic;
+  color: var(--ink-soft); margin: 1px 0 0 34px; line-height: 1.35; }
+
+.verdict-box .drivers { font-family: "IM Fell English", serif; font-size: 15.5px;
+  color: var(--accent); font-weight: 700; margin-bottom: 8px; }
 
 @media (max-width: 700px) {
-  .rose-flex { justify-content: center; }
+  .grille { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
 </style>
@@ -281,38 +284,31 @@ footer > div { margin-bottom: 10px; font-size: 14px; }
             <div class="gauge-num" id="gauge-num">0%</div>
             <div class="gauge-lab" data-i18n="gauge">атавистическій индексъ</div>
           </div>
-          <div id="metrics"></div>
 
-          <div class="extras" id="extras" style="display:none">
-            <div class="extras-title" data-i18n="col_title">Признаки внешності</div>
-            <div class="feat-row">
-              <span class="flab" data-i18n="col_eyes">очи</span>
-              <span class="swatch" id="sw-eye"></span>
-              <span class="fval" id="v-eye">—</span>
+          <div class="sheet">
+            <div class="sheet-title" data-i18n="sheet_title">Особенности портрета</div>
+            <div class="grille">
+              <div class="g-cell" id="g-eye">
+                <span class="g-lab" data-i18n="col_eyes">очи</span>
+                <span class="swatch" id="sw-eye"></span>
+                <span class="g-val" id="v-eye">—</span>
+              </div>
+              <div class="g-cell">
+                <span class="g-lab" data-i18n="col_hair">волосы</span>
+                <span class="swatch" id="sw-hair"></span>
+                <span class="g-val" id="v-hair">—</span>
+              </div>
+              <div class="g-cell">
+                <span class="g-lab">конституція</span>
+                <span class="g-val g-wide" id="v-const">—</span>
+              </div>
             </div>
-            <div class="feat-row">
-              <span class="flab" data-i18n="col_hair">волосы</span>
-              <span class="swatch" id="sw-hair"></span>
-              <span class="fval" id="v-hair">—</span>
-            </div>
-          </div>
-
-          <div class="constitution" id="constitution" style="display:none">
-            <div class="const-label" data-i18n="const_label">Конституція (по Кречмеру)</div>
-            <div class="const-name" id="v-const-name">—</div>
-            <div class="const-desc" id="v-const-desc"></div>
-          </div>
-
-          <div class="rose-block">
-            <div class="rose-label" id="rose-label" data-i18n="rose_label">Роза типовъ</div>
-            <div class="rose-flex">
-              <canvas id="rose"></canvas>
-              <ul id="typo-list"></ul>
-            </div>
+            <div id="zones"></div>
           </div>
 
           <div class="verdict-box">
             <h3 data-i18n="conclusion">Заключеніе комиссіи</h3>
+            <p id="v-drivers" class="drivers"></p>
             <p id="v-summary"></p>
           </div>
         </div>
@@ -418,17 +414,21 @@ const I18N = {
     share_index: "Атавистическій индексъ:",
     share_typo: "Типы:",
     share_from: "— аппаратъ @ksodikend",
-    summary_tail: "Сводный атавистическій индексъ — {n} изъ 100. Измѣреній проведено: {m}. Точекъ на лицѣ: 478. Роза типовъ показываетъ, какъ распределилась совокупность признаковъ по классификаціи профессора; вердиктъ — лишь сѣкторъ, къ которому аппарат наклонился сильнѣе всѣхъ.",
+    summary_tail: "Сводный атавистическій индексъ — {n} изъ 100. Измѣреній проведено: {m}. Точекъ на лицѣ: 478.",
     plate_org: "КАБИНИЕТЪ КРИМИНАЛЬНОЙ АНТРОПОЛОГІИ",
     plate_sub: "atavismo · антропометрія по 478 точкамъ",
     plate_no: "ПЛАНШЕТЪ № ",
     stamp_ok: "ОСМОТРѢНО",
     stamp_idx: "ИНДЕКСЪ",
-    col_title: "Признаки внешності",
+    basis_label: "на основаніи:",
+    sheet_title: "Особенности портрета",
     col_eyes: "очи",
     col_hair: "волосы",
-    const_label: "Конституція (по Кречмеру)",
-    rose_label: "Роза типовъ (классификація Ломброзо)",
+    zone_vault: "Черепной сводъ",
+    zone_eyes: "Очи и брови",
+    zone_nose: "Носъ",
+    zone_lower: "Нижняя часть",
+    zone_build: "Общій строй",
     f_author: 'Аппаратъ собралъ <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> · идеи, жалобы и доносы на атавизмовъ — туда же',
     f_history: '<b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессоръ Туринскаго университета, полагал, что преступника можно узнать по форме черепа и лица — «atavismo», бросок назад к первобытному человеку. Его теория была опровергнута наукой и послужила основой для дискриминационных практик. Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр. Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.',
   },
@@ -469,17 +469,21 @@ const I18N = {
     share_index: "Атавистический индекс:",
     share_typo: "Типы:",
     share_from: "— аппарат @ksodikend",
-    summary_tail: "Сводный атавистический индекс — {n} из 100. Измерений проведено: {m}. Точек на лице: 478. Роза типов показывает, как распределилась совокупность признаков по классификации профессора; вердикт — лишь сектор, к которому аппарат наклонился сильнее всех.",
+    summary_tail: "Сводный атавистический индекс — {n} из 100. Измерений проведено: {m}. Точек на лице: 478.",
     plate_org: "КАБИНЕТ КРИМИНАЛЬНОЙ АНТРОПОЛОГИИ",
     plate_sub: "atavismo · антропометрия по 478 точкам",
     plate_no: "ПЛАНШЕТ № ",
     stamp_ok: "ОСМОТРЕНО",
     stamp_idx: "ИНДЕКС",
-    col_title: "Признаки внешности",
-    col_eyes: "глаза",
+    basis_label: "на основании:",
+    sheet_title: "Особенности портрета",
+    col_eyes: "очи",
     col_hair: "волосы",
-    const_label: "Конституция (по Кречмеру)",
-    rose_label: "Роза типов (классификация Ломброзо)",
+    zone_vault: "Черепной свод",
+    zone_eyes: "Глаза и брови",
+    zone_nose: "Нос",
+    zone_lower: "Нижняя часть",
+    zone_build: "Общий строй",
     f_author: 'Аппарат собрал <a href="https://t.me/ksodikend" target="_blank" rel="noopener">@ksodikend</a> · идеи, жалобы и доносы на атавизмы — туда же',
     f_history: '<b>Историческая справка.</b> Чезаре Ломброзо (1835–1909), профессор Туринского университета, полагал, что преступника можно узнать по форме черепа и лица — «атавизм», бросок назад к первобытному человеку. Его теория была опровергнута наукой и послужила основой для дискриминационных практик. Настоящий аппарат — сатирическая реконструкция: измерения честные, выводы — театр. Никого не обвиняем. Фото обрабатывается локально и никуда не отправляется.',
   },
@@ -619,6 +623,28 @@ const CONSTIT = {
   dyspl: { name: { old: "Диспластикъ", ru: "Диспластик" },
            desc: { old: "Асимметрія и разнобой пропорцій — любимая категорія обоихъ профессоровъ.",
                    ru:  "Асимметрия и разнобой пропорций — любимая категория обоих профессоров." } },
+};
+
+// Основаніе вердикта — подписи сигналов [old, ru]
+const SIGNS = {
+  jawH:      ["тяжёлая челюсть", "тяжёлая челюсть"],
+  cheekH:    ["широкіе скулы", "широкие скулы"],
+  asymMd:    ["асимметрія", "асимметрия"],
+  asymHi:    ["выраженная асимметрія", "выраженная асимметрия"],
+  browSyn:   ["сходящіеся брови", "сходящиеся брови"],
+  chinPr:    ["выступающій подбородокъ", "выступающий подбородок"],
+  devHi:     ["кривая носовая ось", "кривая носовая ось"],
+  fiHi:      ["вытянутое лицо", "вытянутое лицо"],
+  ridgeHi:   ["надбровныя дуги", "надбровные дуги"],
+  foreLo:    ["низкій лобъ", "низкий лоб"],
+  eyeAnom:   ["посадка глазъ", "посадка глаз"],
+  lipsFull:  ["полныя губы", "полные губы"],
+  tiltUp:    ["приподнятыя щели", "приподнятые щели"],
+  cheekSoft: ["мягкіе черты", "мягкие черты"],
+  lowAtav:   ["низкій атавизмъ", "низкий атавизм"],
+  mildMany:  ["множество слабыхъ признаковъ", "множество слабых признаков"],
+  mildMean:  ["умеренность во всёмъ", "умеренность во всём"],
+  calmBuild: ["спокойный строй лица", "спокойный строй лица"],
 };
 
 const TYPES = {
@@ -1117,8 +1143,31 @@ function buildTypology(report) {
   const shares = {};
   for (const k of keys) shares[k] = ex[k] / sum * 100;
 
-  const top = keys.sort((a, b) => shares[b] - shares[a]);
-  return { shares, order: top, key: top[0] };
+  const order = keys.sort((a, b) => shares[b] - shares[a]);
+  const key = order[0];
+
+  // основаніе вердикта: топ-вклады сигналов победившей категории
+  const W = {
+    nato:       { jawH: 1.15, cheekH: 0.90, asymMd: 0.95, browSyn: 0.55, chinPr: 0.65, devHi: 0.45, fiHi: 0.35 },
+    pazzo:      { asymHi: 1.35, foreLo: 0.85, devHi: 0.70, ridgeHi: 0.55, eyeAnom: 0.50 },
+    passione:   { lipsFull: 1.05, tiltUp: 0.85, cheekSoft: 0.30 },
+    occasio:    { lowAtav: 1.20, calmBuild: 0.35 },
+    criminaloid:{ mildMany: 0.90, mildMean: 0.75 },
+    saint:      { lowAtav: 1.45 },
+  };
+  const SIG = { jawH, cheekH, asymMd, asymHi, browSyn, chinPr, devHi, fiHi,
+                ridgeHi, foreLo, eyeAnom, lipsFull, tiltUp,
+                cheekSoft: ramp(r.cheek, 80, 90),
+                lowAtav: Math.pow(Math.max(0, 0.38 - idxN), 0.7) / 0.7,
+                mildMany: Object.values(report.scores).filter(v => v > 25 && v < 60).length / Object.keys(report.scores).length,
+                mildMean: mean(Object.values(report.scores).map(v => v / 100)),
+                calmBuild: 1 - asymMd };
+  const drivers = Object.entries(W[key])
+    .map(([sig, w]) => ({ sig, w: +(w * (SIG[sig] ?? 0)).toFixed(3) }))
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 3);
+
+  return { shares, order, key, drivers };
 }
 
 function mean(a) { return a.reduce((x, y) => x + y, 0) / a.length; }
@@ -1424,10 +1473,7 @@ function drawPlanche(report, bitmap) {
   ctx.fillText(t("stamp_idx"), 0, 22);
   ctx.restore();
 
-  /* ---------------- роза типовъ въ углу (мини) ---------------- */
-  if (report.typo) drawMiniRose(ctx, report.typo.shares, W - 78, H + PLATE - 96);
-
-  // нижняя табличка
+  /* ---------------- штамп ---------------- */
   ctx.fillStyle = "#2b2118";
   ctx.fillRect(15, H + 15, W - 30, PLATE - 30);
   ctx.strokeStyle = "#9c7c3c"; ctx.lineWidth = 1;
@@ -1449,41 +1495,31 @@ function drawPlanche(report, bitmap) {
   ctx.fillText(new Date().toLocaleDateString("ru-RU"), W - 36, H + 15 + PLATE/2 + 10);
 }
 
-/* Миниатюрная роза для планшета: контурная, без подписей — детальная живёт в результатах. */
-function drawMiniRose(ctx, shares, cx, cy) {
-  const R = 34;
-  const entries = Object.entries(shares);
-  const maxShare = Math.max(...entries.map(e => e[1]));
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.strokeStyle = "rgba(122,31,31,0.75)";
-  ctx.fillStyle = "rgba(122,31,31,0.16)";
-  ctx.lineWidth = 1.1;
-  const aStep = Math.PI * 2 / entries.length;
-  let a = -Math.PI / 2;
-  for (const [, v] of entries) {
-    const r = R * Math.sqrt(v / maxShare);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, r, a, a + aStep);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    a += aStep;
-  }
-  // внешнее кольцо
-  ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
-  ctx.restore();
-}
-
 
 /* ======== js/results.js ======== */
 /* ================================================================
    РЕНДЕР РЕЗУЛЬТАТОВ И КНОПКИ
+   Бланк «Особенности портрета»: зоны лица, пунктирные выноски,
+   глифы выраженности (○ норма · ◐ умеренно · ● стигматъ).
+   Вердикт — точный, по максимуму активности; подъ нимъ основаніе:
+   три черты, которые привели къ заключенію.
 ================================================================ */
 
 
 
 
+
+// анатомические зоны бланка: заголовок + id метрикъ по порядку
+const ZONES = [
+  { k: "zone_vault", items: ["fore", "ridge"] },
+  { k: "zone_eyes",  items: ["eye", "tilt", "brow"] },
+  { k: "zone_nose",  items: ["nose", "noseax"] },
+  { k: "zone_lower", items: ["lips", "jaw", "chin"] },
+  { k: "zone_build", items: ["fi", "cheek", "asym"] },
+];
+
+const glyph = score => score >= 60 ? "●" : score >= 25 ? "◐" : "○";
+const markCls = score => score >= 60 ? "hi" : score >= 25 ? "mid" : "lo";
 
 function renderResults(report, bitmap) {
   showStage("stage-results");
@@ -1498,113 +1534,63 @@ function renderResults(report, bitmap) {
     bi({ old: "на планшетѣ: ", ru: "на планшете: " }) +
     (state.subjectName ? bi(state.subjectName) : t("cap_subject")) + " · " + t("cap_done");
 
-  const box = $("metrics");
-  box.innerHTML = "";
-  report.metrics.forEach((m, i) => {
-    const band = bi(BANDS[m.band]);
-    const d = document.createElement("div");
-    d.className = "metric";
-    d.innerHTML = `
-      <div class="row1">
-        <span class="name"><span class="roman">${m.roman}</span>${bi(NAMES[m.id])}</span>
-        <span class="num">${m.valueStr}</span>
-      </div>
-      <div class="bar"><div class="fill"></div></div>
-      <div class="note">${band[0]}. ${band[1]}</div>`;
-    box.appendChild(d);
-    setTimeout(() => d.querySelector(".fill").style.width = clamp(m.score, 3, 100) + "%", 80 + i * 90);
-  });
-
-  /* ---------- признаки внешності ---------- */
+  /* ---------- шапка бланка: очи / волосы / конституція ---------- */
   const col = report.colors;
   if (col) {
-    $("extras").style.display = "block";
     $("v-eye").textContent = bi(EYE_COLORS[col.eyeKey] || EYE_COLORS.unknown);
     $("v-hair").textContent = bi(HAIR_COLORS[col.hairKey] || HAIR_COLORS.unknown);
     $("sw-eye").style.background = col.eyeSwatch;
     $("sw-hair").style.background = col.hairSwatch;
+    $("g-eye").style.visibility = "visible";
   } else {
-    $("extras").style.display = "none";
+    $("v-eye").textContent = "—"; $("v-hair").textContent = "—";
+    $("g-eye").style.visibility = "hidden";
   }
-
-  /* ---------- конституція ---------- */
   if (report.constitution) {
-    const cn = CONSTIT[report.constitution.key];
-    $("constitution").style.display = "block";
-    $("v-const-name").textContent = bi(cn.name);
-    $("v-const-desc").textContent = bi(cn.desc);
+    $("v-const").textContent = bi(CONSTIT[report.constitution.key].name).toLowerCase();
   }
 
-  /* ---------- роза типовъ ---------- */
-  drawRose($("rose"), report.typo.shares, Math.round(report.index));
-  const list = $("typo-list");
-  list.innerHTML = "";
-  for (const key of report.typo.order) {
-    const pct = Math.round(report.typo.shares[key]);
-    const li = document.createElement("li");
-    li.innerHTML = `<span class="tl-name">${bi(TYPES[key].name).toLowerCase()}</span>
-      <span class="tl-bar"><span style="width:${pct}%"></span></span>
-      <span class="tl-pct">${pct}%</span>`;
-    list.appendChild(li);
+  /* ---------- бланк зон ---------- */
+  const byId = {};
+  report.metrics.forEach(m => { byId[m.id] = m; });
+
+  const zonesBox = $("zones");
+  zonesBox.innerHTML = "";
+  for (const zone of ZONES) {
+    const items = zone.items.map(id => byId[id]).filter(Boolean);
+    if (!items.length) continue;
+
+    const z = document.createElement("div");
+    z.className = "z";
+    z.innerHTML = `<div class="z-title">${t(zone.k)}</div>`;
+
+    for (const m of items) {
+      const band = bi(BANDS[m.band]);
+      const row = document.createElement("div");
+      row.className = "z-row";
+      row.innerHTML = `
+        <div class="r-main">
+          <span class="r-name"><span class="roman">${m.roman}</span>${bi(NAMES[m.id])}</span>
+          <span class="r-leader"></span>
+          <span class="r-val">${m.valueStr}</span>
+          <span class="r-mark ${markCls(m.score)}">${glyph(m.score)}</span>
+        </div>
+        <div class="r-note">${band[0]}. ${band[1]}</div>`;
+      z.appendChild(row);
+    }
+    zonesBox.appendChild(z);
   }
-  $("rose-label").textContent = t("rose_label");
+
+  /* ---------- точное заключеніе: основаніе вердикта ---------- */
+  const drivers = (report.typo.drivers || []).filter(d => d.w > 0.05);
+  $("v-drivers").textContent = drivers.length
+    ? t("basis_label") + " " + drivers.map(d => bi(SIGNS[d.sig]).toLowerCase()).join(" · ")
+    : "";
 
   $("v-summary").textContent = bi(report.type.desc) + " " +
     t("summary_tail").replace("{n}", Math.round(report.index)).replace("{m}", report.metrics.length);
 
   drawPlanche(report, bitmap);
-}
-
-/* Роза Найтингейл: площадь сектора пропорциональна доле (радиус ∝ √доли). */
-function drawRose(canvas, shares, indexNum) {
-  const S = 220, DPR = window.devicePixelRatio || 1;
-  canvas.width = S * DPR; canvas.height = S * DPR;
-  canvas.style.width = S + "px"; canvas.style.height = S + "px";
-  const ctx = canvas.getContext("2d");
-  ctx.scale(DPR, DPR);
-
-  const cx = S / 2, cy = S / 2;
-  const R = S * 0.40, hole = S * 0.13;
-  const entries = Object.entries(shares);
-  const maxShare = Math.max(...entries.map(e => e[1]));
-  const aStep = Math.PI * 2 / entries.length;
-
-  const ink = "#4a3a28", red = "rgba(122,31,31,0.85)";
-  let a = -Math.PI / 2;
-
-  // фон бумаги
-  ctx.fillStyle = "rgba(43,33,24,0.04)";
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-
-  entries.forEach(([key, v], i) => {
-    const r = hole + (R - hole) * Math.sqrt(v / maxShare);
-    const main = i === 0;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, a, a + aStep - 0.015);
-    ctx.closePath();
-    ctx.fillStyle = main ? "rgba(122,31,31,0.30)" : `rgba(43,33,24,${0.10 + 0.05 * (i % 3)})`;
-    ctx.fill();
-    ctx.strokeStyle = main ? red : ink;
-    ctx.lineWidth = main ? 1.6 : 1;
-    ctx.stroke();
-    a += aStep;
-  });
-
-  // кольца и центр
-  ctx.strokeStyle = "rgba(43,33,24,0.5)";
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-  ctx.fillStyle = "#efe4cf";
-  ctx.beginPath(); ctx.arc(cx, cy, hole, 0, 7); ctx.fill();
-  ctx.strokeStyle = ink; ctx.stroke();
-  ctx.fillStyle = red;
-  ctx.font = "700 20px 'Playfair Display', serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(String(indexNum), cx, cy - 4);
-  ctx.fillStyle = ink;
-  ctx.font = "700 8px 'Playfair Display', serif";
-  ctx.fillText("ИНДЕКСЪ", cx, cy + 12);
 }
 
 /* ---------------- тосты и кнопки ---------------- */
@@ -1634,12 +1620,9 @@ $("btn-share").addEventListener("click", async () => {
   const rep = state.currentReport;
   const top3 = [...rep.metrics].sort((a, b) => b.score - a.score).slice(0, 3)
     .map(x => `${x.roman}. ${bi(NAMES[x.id])}: ${Math.round(x.score)}%`).join("\n");
-  const top2typo = rep.typo.order.slice(0, 2)
-    .map(k => `${bi(TYPES[k].name).toLowerCase()} — ${Math.round(rep.typo.shares[k])}%`).join(", ");
   const text = `${t("share_title")}\n` +
     `${t("share_verdict")} ${bi(rep.type.name)}\n` +
-    `${t("share_index")} ${Math.round(rep.index)}%\n` +
-    `${t("share_typo")} ${top2typo}\n\n${top3}\n\n${t("share_from")}`;
+    `${t("share_index")} ${Math.round(rep.index)}%\n\n${top3}\n\n${t("share_from")}`;
   try {
     const file = new File([blob], "lombroso_planche.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
