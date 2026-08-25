@@ -32,7 +32,8 @@ export function buildTypology(report) {
   const fiHi    = ramp(r.fi, 129, 140);           // вытянутое лицо
   const browSyn = ramp((0.75 - r.browIdx), 0, 0.35); // сходящіеся брови
   const chinPr  = ramp(r.chinIdx, 2.5, 6);        // выступающій подбородокъ
-  const devHi   = ramp(r.noseDevDeg, 4, 9);       // кривая носовая ось
+  const devHi   = (r.yawProxy ?? 0) > 2.0 ? 0     // при рысканьи ось нечитаема
+                    : ramp(r.noseDevDeg, 4, 9);   // кривая носовая ось
   const ridgeHi = ramp(r.ridgeIdx, 2.5, 5.5);     // тяжёлые надбровныя дуги
   const foreLo  = ramp((0.385 - r.fr), 0, 0.05);  // низкій лобъ
   const eyeAnom = Math.max(

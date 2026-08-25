@@ -568,6 +568,8 @@ const BANDS = {
               ru:  ["ось носа держится прямо", "геометрия приличий соблюдена"] },
   ndev_lo:  { old: ["ось идеально пряма", "подозрительная правильность — циркуль, а не носъ"],
               ru:  ["ось идеально пряма", "подозрительная правильность — циркуль, а не нос"] },
+  ndev_na:  { old: ["голова повёрнута — ось неразличима", "профессоръ требуетъ анфасъ; рысканіе портитъ циркуль"],
+              ru:  ["голова повёрнута — ось неразличима", "профессор требует анфас; рыскание портит циркуль"] },
   chin_pr:  { old: ["подбородокъ выступаетъ", "упрямство, писанное на костякѣ — такъ думали въ Туринѣ"],
               ru:  ["подбородок выступает", "упрямство, писанное на костяке — так думали в Турине"] },
   chin_nm:  { old: ["подбородокъ въ мерѣ", "кушать не мешаетъ, думать не помогаетъ"],
@@ -588,6 +590,7 @@ const EYE_COLORS = {
   blue:    ["синіе", "голубые"],
   green:   ["зелёные", "зелёные"],
   gray:    ["серые", "серые"],
+  dark:    ["тёмные", "тёмные"],
   mixed:   ["смешанные", "смешанные"],
   unknown: ["неразличимы", "не определены"],
 };
@@ -824,15 +827,20 @@ function measure(p, W, H) {
   const browBand = browIdx < 0.60 ? "brow_syn" : browIdx > 1.45 ? "brow_wd" : "brow_md";
 
   // --- XI. искривленіе носовой оси: угол между осью носа (168→4)
-  //     и лицевой осью (10→152). «Сломанный носъ» физиогномическихъ таблиц. ---
+  //     и лицевой осью (10→152). «Сломанный носъ» физиогномическихъ таблиц.
+  //     Мѣра xy — чувствительна къ рысканью: при поворотѣ головы ставимъ «н/д». ---
   const nax = { x: p[4].x - p[168].x, y: p[4].y - p[168].y };
   const fax = { x: (p[10].x + p[152].x) / 2 - p[168].x, y: (p[10].y + p[152].y) / 2 - p[168].y };
   const noseDevDeg = Math.abs(Math.atan2(
     nax.x * fax.y - nax.y * fax.x,
     nax.x * fax.x + nax.y * fax.y
   )) * 180 / Math.PI;
-  const sNoseDev = ramp(noseDevDeg, 3.0, 8.0) * 100;   // пороги для анфас; при рысканье растёт
-  const noseDevBand = noseDevDeg > 5.0 ? "ndev_hi" : noseDevDeg < 2.5 ? "ndev_lo" : "ndev_md";
+  // прокси рысканья: разница глубин трагионов (234/454). Анфас ≈ 0.
+  const yawProxy = Math.abs(p[234].z - p[454].z) / bizyg * 100;
+  const yawed = yawProxy > 2.0;
+  const sNoseDev = yawed ? 0 : ramp(noseDevDeg, 3.0, 8.0) * 100;
+  const noseDevBand = yawed ? "ndev_na"
+    : noseDevDeg > 5.0 ? "ndev_hi" : noseDevDeg < 2.5 ? "ndev_lo" : "ndev_md";
 
   // --- XII. выступаніе подбородка по z-глубинѣ (z уже переведена в пикселы):
   //     сравниваемъ глубину подбородка (175) съ плоскостью рта (61,291).
@@ -861,7 +869,7 @@ function measure(p, W, H) {
 
   const raw = {
     fi, jaw, cheek, eyeR, tilt, noseIdx, lipH, fr, asym,
-    browIdx, noseDevDeg, chinIdx, ridgeIdx, earIdx,
+    browIdx, noseDevDeg, chinIdx, ridgeIdx, earIdx, yawProxy,
   };
 
   // ================= ПРОТОКОЛЬНЫЙ СПИСОК =================
@@ -879,7 +887,7 @@ function measure(p, W, H) {
     { roman: "VIII",  id: "fore",    valueStr: fr.toFixed(2),                          score: sFore,   band: foreBand },
     { roman: "IX",    id: "asym",    valueStr: asym.toFixed(1) + "%",                  score: sAsym,   band: asymBand },
     { roman: "X",     id: "brow",    valueStr: browIdx.toFixed(2),                     score: sBrow,   band: browBand },
-    { roman: "XI",    id: "noseax",  valueStr: noseDevDeg.toFixed(1) + "°",            score: sNoseDev,band: noseDevBand },
+    { roman: "XI",    id: "noseax",  valueStr: yawed ? "н/д" : noseDevDeg.toFixed(1) + "°", score: sNoseDev, band: noseDevBand },
     { roman: "XII",   id: "chin",    valueStr: chinIdx.toFixed(1),                     score: sChin,   band: chinBand },
     { roman: "XIII",  id: "ridge",   valueStr: ridgeIdx.toFixed(1),                    score: sRidge,  band: ridgeBand },
   ];
@@ -941,9 +949,10 @@ function sampleDisk(data, W, H, cx, cy, r, cutDark = 0.22, cutLight = 0.06) {
 }
 
 function classifyEye(hsv) {
-  if (!hsv || hsv.n < 12) return "unknown";
+  if (!hsv || hsv.n < 30) return "unknown";
   const { h, s, v } = hsv;
-  if (s < 0.10) return v >= 0.40 ? "gray" : "blue";       // почти ахроматичные
+  if (v < 0.32 && s < 0.45) return "dark";               // тёмная радужка — оттенокъ неразличимъ
+  if (s < 0.10) return v >= 0.40 ? "gray" : "blue";      // почти ахроматичные
   if (h >= 190 && h <= 260) return s < 0.28 ? "gray" : "blue";
   if (h > 70 && h < 175) return "green";
   if (h < 55 || h >= 330) return "brown";
@@ -953,6 +962,8 @@ function classifyEye(hsv) {
 function classifyHair(hsv) {
   if (!hsv || hsv.n < 20) return "unknown";
   const { h, s, v } = hsv;
+  // пересвеченная ахроматичная зона — скорее фон/окно, чем волосы: честнее молчать
+  if (v > 0.90 && s < 0.10) return "unknown";
   // чёрно-белый снимок: насыщенность около нуля при любой яркости
   if (s < 0.09) return v >= 0.52 ? "gray" : "darkbw";
   if (v < 0.24) return "black";
@@ -988,23 +999,32 @@ function colorimetry(bitmap, pts) {
     : null;
   const eyeKey = classifyEye(eyeHsv);
 
-  // --- волосы: прямоугольник над лбом (точка 10), ширина ~0.9 bizyg ---
+  // --- диагностика: сырые HSV в дамп (?autotest) — цифры на стол ---
+  const eyeDebug = eyeHsv ? { h: +eyeHsv.h.toFixed(1), s: +eyeHsv.s.toFixed(3), v: +eyeHsv.v.toFixed(3), n: eyeHsv.n } : null;
+
+  // --- волосы: полоса выше лба (точка 10), с отсевом кожи и светлого фона.
+  //     Кожа — тёплый тон при высокой яркости; если после отсева мало
+  //     пикселей — честное «не определены», а не догадка. ---
   const bizyg = Math.hypot(pts[454].x - pts[234].x, pts[454].y - pts[234].y);
   const fx = pts[10].x, fy = pts[10].y;
-  const hw = bizyg * 0.45, hh = bizyg * 0.34;
-  const hairPx = [];
+  const hw = bizyg * 0.40, hh = bizyg * 0.38;
+  const hairPx = [], hairAll = [];
   const x0 = Math.max(0, Math.floor(fx - hw)), x1 = Math.min(c.width - 1, Math.ceil(fx + hw));
-  const y0 = Math.max(0, Math.floor(fy - hh)), y1 = Math.min(c.height - 1, Math.ceil(fy - hh * 0.15));
+  const y0 = Math.max(0, Math.floor(fy - hh)), y1 = Math.min(c.height - 1, Math.ceil(fy - hh * 0.30));
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = (y * c.width + x) * 4;
-      hairPx.push(rgb2hsv(data[i], data[i + 1], data[i + 2]));
+      const px = rgb2hsv(data[i], data[i + 1], data[i + 2]);
+      hairAll.push(px);
+      const skinLike = px.h >= 10 && px.h <= 58 && px.s >= 0.15 && px.s <= 0.68 && px.v > 0.52;
+      if (!skinLike) hairPx.push(px);
     }
-  // фильтр фоновой стены: выбрасываем самыя светлыя низкоконтрастныя пятна сверху
-  const hairHsv = hairPx.length
+  const usable = hairPx.length / Math.max(1, hairAll.length);
+  const hairHsv = hairPx.length > hairAll.length * 0.22
     ? { h: median(hairPx.map(p => p.h)), s: median(hairPx.map(p => p.s)), v: median(hairPx.map(p => p.v)), n: hairPx.length }
     : null;
-  const hairKey = classifyHair(hairHsv);
+  const hairKey = usable < 0.22 ? "unknown" : classifyHair(hairHsv);
+  const hairDebug = hairHsv ? { h: +hairHsv.h.toFixed(1), s: +hairHsv.s.toFixed(3), v: +hairHsv.v.toFixed(3), n: hairHsv.n } : null;
 
   // образцы цвета для планшета (медианный RGB зоны)
   const swatch = (cx, cy, r) => {
@@ -1019,7 +1039,7 @@ function colorimetry(bitmap, pts) {
   const eyeSw = iris.length ? swatch(Math.round(pts[468].x), Math.round(pts[468].y), Math.round(bizyg * 0.02) + 3) : "#888";
   const hairSw = swatch(Math.round(fx), Math.round(fy - hh * 0.5), Math.round(bizyg * 0.05) + 4);
 
-  return { eyeKey, hairKey, eyeSwatch: eyeSw, hairSwatch: hairSw };
+  return { eyeKey, hairKey, eyeSwatch: eyeSw, hairSwatch: hairSw, debug: { eyeHsv: eyeDebug, hairHsv: hairDebug } };
 }
 
 
@@ -1058,7 +1078,8 @@ function buildTypology(report) {
   const fiHi    = ramp(r.fi, 129, 140);           // вытянутое лицо
   const browSyn = ramp((0.75 - r.browIdx), 0, 0.35); // сходящіеся брови
   const chinPr  = ramp(r.chinIdx, 2.5, 6);        // выступающій подбородокъ
-  const devHi   = ramp(r.noseDevDeg, 4, 9);       // кривая носовая ось
+  const devHi   = (r.yawProxy ?? 0) > 2.0 ? 0     // при рысканьи ось нечитаема
+                    : ramp(r.noseDevDeg, 4, 9);   // кривая носовая ось
   const ridgeHi = ramp(r.ridgeIdx, 2.5, 5.5);     // тяжёлые надбровныя дуги
   const foreLo  = ramp((0.385 - r.fr), 0, 0.05);  // низкій лобъ
   const eyeAnom = Math.max(
@@ -1762,7 +1783,7 @@ function dumpDebug(report) {
     type: bi(report.type.name),
     typoShares: Object.fromEntries(Object.entries(report.typo.shares).map(([k, v]) => [k, Math.round(v)])),
     constitution: report.constitution?.key,
-    colors: report.colors ? { eye: report.colors.eyeKey, hair: report.colors.hairKey } : null,
+    colors: report.colors ? { eye: report.colors.eyeKey, hair: report.colors.hairKey, hsv: report.colors.debug } : null,
     raw: Object.fromEntries(Object.entries(report.raw).map(([k, v]) => [k, +v.toFixed(3)])),
     metrics: report.metrics.map(m => ({ roman: m.roman, id: m.id, name: bi(NAMES[m.id]), value: m.valueStr, score: Math.round(m.score) }))
   };

@@ -117,7 +117,7 @@ function dumpDebug(report) {
     type: bi(report.type.name),
     typoShares: Object.fromEntries(Object.entries(report.typo.shares).map(([k, v]) => [k, Math.round(v)])),
     constitution: report.constitution?.key,
-    colors: report.colors ? { eye: report.colors.eyeKey, hair: report.colors.hairKey } : null,
+    colors: report.colors ? { eye: report.colors.eyeKey, hair: report.colors.hairKey, hsv: report.colors.debug } : null,
     raw: Object.fromEntries(Object.entries(report.raw).map(([k, v]) => [k, +v.toFixed(3)])),
     metrics: report.metrics.map(m => ({ roman: m.roman, id: m.id, name: bi(NAMES[m.id]), value: m.valueStr, score: Math.round(m.score) }))
   };

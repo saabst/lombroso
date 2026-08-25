@@ -46,9 +46,10 @@ function sampleDisk(data, W, H, cx, cy, r, cutDark = 0.22, cutLight = 0.06) {
 }
 
 export function classifyEye(hsv) {
-  if (!hsv || hsv.n < 12) return "unknown";
+  if (!hsv || hsv.n < 30) return "unknown";
   const { h, s, v } = hsv;
-  if (s < 0.10) return v >= 0.40 ? "gray" : "blue";       // почти ахроматичные
+  if (v < 0.32 && s < 0.45) return "dark";               // тёмная радужка — оттенокъ неразличимъ
+  if (s < 0.10) return v >= 0.40 ? "gray" : "blue";      // почти ахроматичные
   if (h >= 190 && h <= 260) return s < 0.28 ? "gray" : "blue";
   if (h > 70 && h < 175) return "green";
   if (h < 55 || h >= 330) return "brown";
@@ -58,6 +59,8 @@ export function classifyEye(hsv) {
 export function classifyHair(hsv) {
   if (!hsv || hsv.n < 20) return "unknown";
   const { h, s, v } = hsv;
+  // пересвеченная ахроматичная зона — скорее фон/окно, чем волосы: честнее молчать
+  if (v > 0.90 && s < 0.10) return "unknown";
   // чёрно-белый снимок: насыщенность около нуля при любой яркости
   if (s < 0.09) return v >= 0.52 ? "gray" : "darkbw";
   if (v < 0.24) return "black";
@@ -93,23 +96,32 @@ export function colorimetry(bitmap, pts) {
     : null;
   const eyeKey = classifyEye(eyeHsv);
 
-  // --- волосы: прямоугольник над лбом (точка 10), ширина ~0.9 bizyg ---
+  // --- диагностика: сырые HSV в дамп (?autotest) — цифры на стол ---
+  const eyeDebug = eyeHsv ? { h: +eyeHsv.h.toFixed(1), s: +eyeHsv.s.toFixed(3), v: +eyeHsv.v.toFixed(3), n: eyeHsv.n } : null;
+
+  // --- волосы: полоса выше лба (точка 10), с отсевом кожи и светлого фона.
+  //     Кожа — тёплый тон при высокой яркости; если после отсева мало
+  //     пикселей — честное «не определены», а не догадка. ---
   const bizyg = Math.hypot(pts[454].x - pts[234].x, pts[454].y - pts[234].y);
   const fx = pts[10].x, fy = pts[10].y;
-  const hw = bizyg * 0.45, hh = bizyg * 0.34;
-  const hairPx = [];
+  const hw = bizyg * 0.40, hh = bizyg * 0.38;
+  const hairPx = [], hairAll = [];
   const x0 = Math.max(0, Math.floor(fx - hw)), x1 = Math.min(c.width - 1, Math.ceil(fx + hw));
-  const y0 = Math.max(0, Math.floor(fy - hh)), y1 = Math.min(c.height - 1, Math.ceil(fy - hh * 0.15));
+  const y0 = Math.max(0, Math.floor(fy - hh)), y1 = Math.min(c.height - 1, Math.ceil(fy - hh * 0.30));
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = (y * c.width + x) * 4;
-      hairPx.push(rgb2hsv(data[i], data[i + 1], data[i + 2]));
+      const px = rgb2hsv(data[i], data[i + 1], data[i + 2]);
+      hairAll.push(px);
+      const skinLike = px.h >= 10 && px.h <= 58 && px.s >= 0.15 && px.s <= 0.68 && px.v > 0.52;
+      if (!skinLike) hairPx.push(px);
     }
-  // фильтр фоновой стены: выбрасываем самыя светлыя низкоконтрастныя пятна сверху
-  const hairHsv = hairPx.length
+  const usable = hairPx.length / Math.max(1, hairAll.length);
+  const hairHsv = hairPx.length > hairAll.length * 0.22
     ? { h: median(hairPx.map(p => p.h)), s: median(hairPx.map(p => p.s)), v: median(hairPx.map(p => p.v)), n: hairPx.length }
     : null;
-  const hairKey = classifyHair(hairHsv);
+  const hairKey = usable < 0.22 ? "unknown" : classifyHair(hairHsv);
+  const hairDebug = hairHsv ? { h: +hairHsv.h.toFixed(1), s: +hairHsv.s.toFixed(3), v: +hairHsv.v.toFixed(3), n: hairHsv.n } : null;
 
   // образцы цвета для планшета (медианный RGB зоны)
   const swatch = (cx, cy, r) => {
@@ -124,5 +136,5 @@ export function colorimetry(bitmap, pts) {
   const eyeSw = iris.length ? swatch(Math.round(pts[468].x), Math.round(pts[468].y), Math.round(bizyg * 0.02) + 3) : "#888";
   const hairSw = swatch(Math.round(fx), Math.round(fy - hh * 0.5), Math.round(bizyg * 0.05) + 4);
 
-  return { eyeKey, hairKey, eyeSwatch: eyeSw, hairSwatch: hairSw };
+  return { eyeKey, hairKey, eyeSwatch: eyeSw, hairSwatch: hairSw, debug: { eyeHsv: eyeDebug, hairHsv: hairDebug } };
 }

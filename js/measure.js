@@ -92,15 +92,20 @@ export function measure(p, W, H) {
   const browBand = browIdx < 0.60 ? "brow_syn" : browIdx > 1.45 ? "brow_wd" : "brow_md";
 
   // --- XI. искривленіе носовой оси: угол между осью носа (168→4)
-  //     и лицевой осью (10→152). «Сломанный носъ» физиогномическихъ таблиц. ---
+  //     и лицевой осью (10→152). «Сломанный носъ» физиогномическихъ таблиц.
+  //     Мѣра xy — чувствительна къ рысканью: при поворотѣ головы ставимъ «н/д». ---
   const nax = { x: p[4].x - p[168].x, y: p[4].y - p[168].y };
   const fax = { x: (p[10].x + p[152].x) / 2 - p[168].x, y: (p[10].y + p[152].y) / 2 - p[168].y };
   const noseDevDeg = Math.abs(Math.atan2(
     nax.x * fax.y - nax.y * fax.x,
     nax.x * fax.x + nax.y * fax.y
   )) * 180 / Math.PI;
-  const sNoseDev = ramp(noseDevDeg, 3.0, 8.0) * 100;   // пороги для анфас; при рысканье растёт
-  const noseDevBand = noseDevDeg > 5.0 ? "ndev_hi" : noseDevDeg < 2.5 ? "ndev_lo" : "ndev_md";
+  // прокси рысканья: разница глубин трагионов (234/454). Анфас ≈ 0.
+  const yawProxy = Math.abs(p[234].z - p[454].z) / bizyg * 100;
+  const yawed = yawProxy > 2.0;
+  const sNoseDev = yawed ? 0 : ramp(noseDevDeg, 3.0, 8.0) * 100;
+  const noseDevBand = yawed ? "ndev_na"
+    : noseDevDeg > 5.0 ? "ndev_hi" : noseDevDeg < 2.5 ? "ndev_lo" : "ndev_md";
 
   // --- XII. выступаніе подбородка по z-глубинѣ (z уже переведена в пикселы):
   //     сравниваемъ глубину подбородка (175) съ плоскостью рта (61,291).
@@ -129,7 +134,7 @@ export function measure(p, W, H) {
 
   const raw = {
     fi, jaw, cheek, eyeR, tilt, noseIdx, lipH, fr, asym,
-    browIdx, noseDevDeg, chinIdx, ridgeIdx, earIdx,
+    browIdx, noseDevDeg, chinIdx, ridgeIdx, earIdx, yawProxy,
   };
 
   // ================= ПРОТОКОЛЬНЫЙ СПИСОК =================
@@ -147,7 +152,7 @@ export function measure(p, W, H) {
     { roman: "VIII",  id: "fore",    valueStr: fr.toFixed(2),                          score: sFore,   band: foreBand },
     { roman: "IX",    id: "asym",    valueStr: asym.toFixed(1) + "%",                  score: sAsym,   band: asymBand },
     { roman: "X",     id: "brow",    valueStr: browIdx.toFixed(2),                     score: sBrow,   band: browBand },
-    { roman: "XI",    id: "noseax",  valueStr: noseDevDeg.toFixed(1) + "°",            score: sNoseDev,band: noseDevBand },
+    { roman: "XI",    id: "noseax",  valueStr: yawed ? "н/д" : noseDevDeg.toFixed(1) + "°", score: sNoseDev, band: noseDevBand },
     { roman: "XII",   id: "chin",    valueStr: chinIdx.toFixed(1),                     score: sChin,   band: chinBand },
     { roman: "XIII",  id: "ridge",   valueStr: ridgeIdx.toFixed(1),                    score: sRidge,  band: ridgeBand },
   ];
